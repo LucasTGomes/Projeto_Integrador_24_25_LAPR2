@@ -1,0 +1,412 @@
+/* Base button style - clean and modern */
+.menu-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-family: 'Segoe UI', Arial, sans-serif;
+    -fx-font-weight: 500;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 12px 30px;
+    -fx-cursor: hand;
+
+    /* Smooth transition for hover effects */
+    -fx-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Subtle hover state */
+.menu-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.15); /* Light white overlay */
+    -fx-text-fill: white;
+    -fx-font-size: 24px; /* Keep same size but add other effects */
+    -fx-effect: dropshadow(three-pass-box, rgba(255,255,255,0.2), 8, 0, 0, 0);
+    -fx-translate-y: -1px; /* Slight lift effect */
+}
+
+/* Active state when clicked */
+.menu-button:pressed {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
+    -fx-translate-y: 0px;
+    -fx-effect: dropshadow(three-pass-box, rgba(255,255,255,0.1), 4, 0, 0, 0);
+}
+
+/* Optional: Add a subtle border animation */
+.menu-button:hover {
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 1px;
+}
+
+/* Focus state for accessibility */
+.menu-button:focused {
+    -fx-effect: dropshadow(three-pass-box, rgba(255,255,255,0.4), 10, 0, 0, 0);
+}
+
+/* Logo styling */
+#logoImage {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
+}
+
+/* styles.css */
+.popup-container {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: rgba(0, 0, 0, 0.2);
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 10, 0, 0, 0);
+    -fx-padding: 20px;
+}
+
+.login-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333;
+    -fx-padding: 0 0 10px 0;
+}
+
+.login-field {
+    -fx-background-color: white;
+    -fx-border-color: rgba(0, 0, 0, 0.1);
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-padding: 8px;
+    -fx-font-size: 14px;
+    -fx-min-width: 250px;
+}
+
+.login-button {
+    -fx-background-color: #4a90e2;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 16px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-cursor: hand;
+}
+
+.login-button:hover {
+    -fx-background-color: #3a7bc8;
+}
+
+.dev-next-butto:hover {
+    -fx-background-color: rgba(255,255,255,0.1);
+    -fx-text-fill: white;
+    -fx-font-size: 28;
+    -fx-border-color: white;
+    -fx-border-width: 2;
+    -fx-border-radius: 5;
+    -fx-padding: 10 20
+}
+
+.dev-next-button{
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 28;
+    -fx-border-color: white;
+    -fx-border-width: 2;
+    -fx-border-radius: 5;
+    -fx-padding: 10 20;
+}
+
+/* Development Team Panel */
+.dev-panel {
+    -fx-background-color: rgba(100,100,100,0.7);
+    -fx-background-radius: 20px;
+}
+
+.dev-panel-title {
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.dev-image {
+    -fx-fit-width: 300px;
+    -fx-fit-height: 300px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 10, 0, 0, 0);
+}
+
+.dev-name {
+    -fx-font-size: 32px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.dev-next-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 28px;
+    -fx-border-color: white;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-padding: 10px 20px;
+    -fx-cursor: hand;
+}
+
+.dev-next-button:hover {
+    -fx-background-color: rgba(255,255,255,0.1);
+}
+
+.circle-image {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 8, 0, 0, 0);
+}
+
+/* Login Panel Styles */
+.login-panel {
+    -fx-background-color: rgba(100,100,100,0.7);
+    -fx-background-radius: 20px;
+    -fx-padding: 40px;
+    -fx-spacing: 30px;
+    -fx-alignment: center;
+    -fx-min-width: 500px;
+    -fx-min-height: 550px;
+}
+
+.login-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-padding: 0 0 20px 0;
+}
+
+/* Login Fields*/
+.login-field {
+    -fx-font-size: 16px;
+    -fx-pref-height: 40px;
+    -fx-padding: 0 36px 0 8px;
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+}
+
+/* Button inside the field */
+.toggle-password-button {
+    -fx-background-color: transparent; /* Transparent background */
+    -fx-text-fill: #666; /* Text/icon color */
+    -fx-font-size: 16px; /* Size of the eye icon */
+    -fx-min-width: 30px; /* Minimum width */
+    -fx-min-height: 30px; /* Minimum height */
+    -fx-max-width: 30px; /* Fixed width */
+    -fx-max-height: 30px; /* Fixed height */
+    -fx-padding: 0 5 0 0; /* Small padding for alignment */
+    -fx-cursor: hand; /* Pointer cursor */
+    -fx-border-color: transparent; /* Avoid border hiding it */
+}
+
+/* Tittle */
+.login-title {
+    -fx-font-size: 30px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* Error Message */
+.login-error-message {
+    -fx-font-size: 14px;
+    -fx-text-fill: red;
+}
+
+/* Botão de submit */
+.login-submit-button {
+    -fx-background-color: #B22222;
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 20px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+    -fx-pref-width: 150px;
+}
+
+/* User Panel */
+.glass-panel {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+    -fx-background-radius: 15;
+    -fx-border-radius: 15;
+    -fx-padding: 20;
+    -fx-border-color: white;
+    -fx-border-width: 2;
+}
+
+.panel-title {
+    -fx-font-size: 18px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* Map Selection Styles */
+.map-tile {
+    -fx-background-color: rgba(50, 50, 50, 0.7);
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 1;
+    -fx-padding: 15;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 5, 0, 0, 1);
+}
+
+.map-tile-image {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1);
+}
+
+.map-tile:hover {
+    -fx-background-color: rgba(70, 70, 70, 0.8);
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 0, 2);
+}
+
+.map-tile:hover,
+.map-tile.selected {
+    -fx-background-color: rgba(70, 70, 70, 0.8);
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 0, 2);
+}
+
+.map-tile.selected {
+    -fx-border-color: #4a90e2;
+    -fx-border-width: 2;
+}
+
+/* Add smooth transition for selection changes */
+.map-tile {
+    -fx-transition: all 0.2s ease;
+}
+
+.map-tile.selected {
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.map-tile-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-wrap-text: true;
+    -fx-text-alignment: center;
+}
+
+.map-tile-details {
+    -fx-font-size: 12px;
+    -fx-text-fill: lightgray;
+    -fx-wrap-text: true;
+}
+
+/* Add transition effects */
+.menu-element {
+    -fx-opacity: 1;
+    -fx-transition: opacity 0.3s ease;
+}
+
+.menu-element.hidden {
+    -fx-opacity: 0;
+}
+
+.scenario-tile {
+    -fx-background-color: rgba(50, 50, 50, 0.7);
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 1;
+    -fx-padding: 15;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 5, 0, 0, 1);
+    -fx-transition: all 0.2s ease;
+}
+
+.scenario-tile-image {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1);
+}
+
+.scenario-tile:hover {
+    -fx-background-color: rgba(70, 70, 70, 0.8);
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 0, 2);
+}
+
+.scenario-tile:hover,
+.scenario-tile.selected {
+    -fx-background-color: rgba(70, 70, 70, 0.8);
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 0, 2);
+}
+
+.scenario-tile.selected {
+    -fx-border-color: #4a90e2;
+    -fx-border-width: 2;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.scenario-tile-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-wrap-text: true;
+    -fx-text-alignment: center;
+}
+
+.scenario-tile-details {
+    -fx-font-size: 12px;
+    -fx-text-fill: lightgray;
+    -fx-wrap-text: true;
+    -fx-max-width: 150px;
+}
+
+.error-message {
+    -fx-text-fill: #ff4444;
+    -fx-font-size: 14px;
+    -fx-padding: 10px;
+}
+
+.simulator-tile {
+    -fx-background-color: rgba(50, 50, 50, 0.7);
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 1;
+    -fx-padding: 15;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 5, 0, 0, 1);
+    -fx-transition: all 0.2s ease;
+}
+
+.simulator-tile-image {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1);
+}
+
+.simulator-tile:hover {
+    -fx-background-color: rgba(70, 70, 70, 0.8);
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 0, 2);
+}
+
+.simulator-tile:hover,
+.simulator-tile.selected {
+    -fx-background-color: rgba(70, 70, 70, 0.8);
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 0, 2);
+}
+
+.simulator-tile.selected {
+    -fx-border-color: #4a90e2;
+    -fx-border-width: 2;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.simulator-tile-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-wrap-text: true;
+    -fx-text-alignment: center;
+}
+
+.simulator-tile-details {
+    -fx-font-size: 12px;
+    -fx-text-fill: lightgray;
+    -fx-wrap-text: true;
+    -fx-max-width: 150px;
+}

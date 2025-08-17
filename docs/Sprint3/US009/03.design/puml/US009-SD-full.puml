@@ -1,0 +1,170 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+actor "Player" as Player
+participant ":BuyLocomotiveUI" as UI
+participant ":BuyLocomotiveController" as CTRL
+participant ":SimulatorController" as SIM_CTRL
+participant "simulator:Simulator" as SIM
+participant "scenario\n:Scenario" as SCEN
+participant ":LocomotiveMapper" as MAPPER
+participant "locomotiveDTO\n:LocomotiveDTO" as DTO
+participant "train\n:Train" as TRN
+participant "locomotive\n:LocomotiveEnum" as LOCOM_ENUM
+/'
+
+participant "map\n:Map" as MAP'/
+
+activate Player
+
+    Player -> UI : asks for list of available locomotives
+    activate UI
+
+        UI --> CTRL** : create(simulatorController)
+
+        UI -> CTRL : getAvailableLocomotives()
+        activate CTRL
+
+            CTRL -> SIM_CTRL : getCurrentSimulator()
+            activate SIM_CTRL
+
+                SIM_CTRL --> CTRL : simulator
+            deactivate SIM_CTRL
+
+            CTRL --> CTRL : keepCurrentSimulator(simulator)
+
+            CTRL -> SIM : getAvailableLocomotives()
+            activate SIM
+                SIM -> SCEN : getAvailableLocomotives()
+                    activate SCEN
+                        SCEN --> SIM : availableLocomotives
+                    deactivate SCEN
+
+                SIM --> CTRL : availableLocomotives
+            deactivate SIM
+
+            CTRL --> UI : availableLocomotives
+        deactivate CTRL
+
+        UI --> Player : shows locomotive list
+    deactivate UI
+
+    Player -> UI : selects desired locomotive
+    activate UI
+
+        UI --> UI : keepLocomotiveName(locomotiveName)
+
+        UI --> Player : shows locomotive information
+    deactivate UI
+
+    Player -> UI : asks to buy the locomotive
+    activate UI
+
+        UI --> Player : asks for train name
+    deactivate UI
+
+    Player -> UI : types train name
+    activate UI
+        UI --> UI : keepTrainName(trainName)
+
+        UI --> Player : asks for confirmation
+    deactivate UI
+
+    Player -> UI : confirms the command
+    activate UI
+
+        UI -> UI : createDTO(locomotiveDTO)
+            activate UI
+                UI --> UI : locomotiveDTO
+            deactivate UI
+        UI -> CTRL : buyLocomotive(locomotiveDTO)
+        activate CTRL
+
+            CTRL -> SIM_CTRL : getCurrentSimulator()
+            activate SIM_CTRL
+                SIM_CTRL --> CTRL : simulator
+            deactivate SIM_CTRL
+
+            CTRL -> SIM : getScenario()
+            activate SIM
+
+                SIM --> CTRL : scenario
+            deactivate SIM
+
+            CTRL -> SCEN : getLocomotiveByName(locomotiveName)
+            activate SCEN
+
+                SCEN -> SCEN : getAvailableLocomotives()
+                activate SCEN
+
+                    SCEN --> SCEN : availableLocomotives
+                deactivate SCEN
+
+                SCEN --> CTRL : locomotive
+            deactivate SCEN
+
+            CTRL -> SIM : buyLocomotive(locomotiveDTO)
+            activate SIM
+
+                SIM -> MAPPER : toModel(locomotiveDTO)
+                    activate MAPPER
+                        MAPPER -> DTO : getLocomotive()
+                        activate DTO
+                            DTO --> MAPPER : locomotive
+                        deactivate DTO
+
+                        MAPPER -> DTO : getTrainName()
+                        activate DTO
+                            DTO --> MAPPER : trainName
+                        deactivate DTO
+
+                    MAPPER -> TRN** : create(locomotive, trainName)
+
+                    note right of TRN
+                        Train constructor
+                        normally validates
+                        arguments.
+                    end note
+
+                    MAPPER --> SIM : train
+                deactivate MAPPER
+
+                SIM -> SIM : addTrain(train)
+                activate SIM
+
+                    SIM -> SIM : validateTrain(train)
+                    activate SIM
+
+                        SIM --> SIM : true
+                    deactivate SIM
+
+                    SIM -> LOCOM_ENUM : getPrice()
+                    activate LOCOM_ENUM
+
+                        LOCOM_ENUM --> SIM : price
+                    deactivate LOCOM_ENUM
+
+                    SIM -> SIM : deductBalance(price)
+                    activate SIM
+
+                        SIM -> SIM : setCurrentBudget(budget)
+                        SIM --> SIM : true
+                    deactivate SIM
+
+                    SIM -> SIM : saveSimulator()
+
+                    SIM --> SIM : true
+                deactivate SIM
+
+                SIM --> CTRL : true
+            deactivate SIM
+
+            CTRL --> UI : true
+        deactivate CTRL
+
+        UI --> Player : concludes transaction and displays operation success
+    deactivate UI
+
+@enduml

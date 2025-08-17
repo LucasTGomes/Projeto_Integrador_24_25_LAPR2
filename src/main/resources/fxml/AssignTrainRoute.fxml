@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="400" prefWidth="600" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="pt.ipp.isep.dei.Sprint3.ui.gui.menu.AssignTrainRouteUI">
+
+    <StackPane prefHeight="400" prefWidth="600" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
+        <VBox fx:id="assignTrainContainer" alignment="CENTER" maxWidth="500" spacing="20">
+
+            <Label style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #000000;" text="Assign Train Route" />
+
+            <HBox alignment="CENTER" spacing="25">
+                <VBox alignment="TOP_CENTER" prefWidth="150" spacing="10">
+                    <Label style="-fx-font-size: 18px; -fx-text-fill: #000000;" text="Available Stations:" />
+                    <ListView fx:id="availableStationsListView" onMouseClicked="#handleAvailableStationListClicked" prefHeight="180" prefWidth="150" />
+                </VBox>
+
+                <VBox alignment="TOP_CENTER" prefWidth="150" spacing="10">
+                    <Label style="-fx-font-size: 18px; -fx-text-fill: #000000;" text="Available Cargo:" />
+                    <ListView fx:id="cargoListView" prefHeight="180" prefWidth="150" />
+                </VBox>
+
+                <VBox alignment="TOP_CENTER" prefWidth="150" spacing="10">
+                    <Label style="-fx-font-size: 18px; -fx-text-fill: #000000;" text="Selected Stations and Cargo:" />
+                    <ListView fx:id="selectedStationsListView" prefHeight="180" prefWidth="150" />
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER" spacing="25">
+                <Button fx:id="addStationButton" onAction="#onAddStation" styleClass="action-button" text="Add Station" />
+                <Button fx:id="assignRouteButton" onAction="#handleAssignRoute" styleClass="action-button" text="Assign Route" />
+                <Button fx:id="cancelButton" onAction="#onCancel" text="Cancel" />
+            </HBox>
+
+            <Label fx:id="messageLabel" style="-fx-text-fill: #990000; -fx-font-size: 16px; -fx-font-weight: bold;" />
+
+        </VBox>
+    </StackPane>
+
+</AnchorPane>

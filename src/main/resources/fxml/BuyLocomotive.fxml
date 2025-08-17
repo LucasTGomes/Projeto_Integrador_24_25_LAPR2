@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/23.0.1"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.Sprint3.ui.gui.menu.BuyLocomotiveUI"
+      fx:id="buyLocomotiveContainer"
+      stylesheets="@/styles/BuyLocomotive.css"
+      prefHeight="400.0" prefWidth="600.0" alignment="CENTER" spacing="10"
+      layoutX="430"
+      layoutY="300">
+
+    <Label text="Buy Locomotive"
+           styleClass="title-label"/>
+    <ComboBox fx:id="locomotiveComboBox"
+              promptText="Select Locomotive"
+              prefWidth="300.0"
+              styleClass="combo-box"/>
+    <TextArea fx:id="locomotiveDetailsArea"
+              promptText="Locomotive Details"
+              editable="false"
+              wrapText="true"
+              prefWidth="300.0" prefHeight="100.0"
+              styleClass="text-area"/>
+    <TextField fx:id="trainNameField"
+               promptText="Train Name"
+               prefWidth="300.0"
+               styleClass="text-field"/>
+    <HBox spacing="20" alignment="CENTER">
+        <Button fx:id="confirmBuyButton"
+                text="Confirm Purchase"
+                styleClass="button"/>
+        <Button fx:id="cancelButton"
+                text="Cancel"
+                styleClass="cancel-button"/>
+    </HBox>
+    <Label fx:id="budgetStatusLabel"
+           text="Budget: N/A"
+           wrapText="true"
+           prefWidth="300.0"
+           styleClass="status-label"/>
+    <Label fx:id="errorMessageLabel"
+           text=""
+           textFill="red"
+           wrapText="true"
+           prefWidth="300.0"
+           styleClass="error-label"/>
+</VBox>

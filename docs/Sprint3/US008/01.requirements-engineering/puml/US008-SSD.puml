@@ -1,0 +1,54 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Player" as Player
+participant ":System" as System
+
+activate Player
+
+    Player -> System : asks to build a railway line between two stations
+    activate System
+        loop 2x
+        System --> Player : shows a list of all stations and asks to select one
+    deactivate System
+
+    Player -> System : selects one station
+    activate System
+    end loop
+        System --> Player : requests railway line length
+    deactivate System
+
+    Player -> System : types requested data
+
+    activate System
+        alt Railway Number of Lines
+
+    System --> Player : shows two options of the number of lines \non the railway line and asks to select one
+        deactivate System
+
+     Player -> System : selects one option
+
+        activate System
+        end
+            alt Railway Line Type
+
+        System --> Player : shows two types of the railway line and asks to select one
+            deactivate System
+
+            Player -> System : selects one option
+            activate System
+            end
+
+        System --> Player : shows all data and requests confirmation
+    deactivate System
+
+    Player -> System : confirms data
+    activate System
+
+        System --> Player : displays operation success
+    deactivate System
+@enduml

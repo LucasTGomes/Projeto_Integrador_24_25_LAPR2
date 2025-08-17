@@ -1,0 +1,58 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Player" as Client
+participant ":System" as System
+
+activate Client
+
+    Client -> System : asks to create an automatic cargo generator simulator
+    activate System
+
+        System --> Client : creates the simulator and displays all scenarios available
+    deactivate System
+
+     Client -> System : chooses scenario
+     activate System
+
+        System --> Client: starts the scenario chosen
+     deactivate System
+
+    Client -> System : asks to start the simulator
+
+    activate System
+
+        System --> Client : starts the simulator
+        System --> Client : cargo begins generating
+    deactivate System
+
+   loop Until the Simulator is Closed
+           alt Pause Simulator
+               Client -> System : asks to pause the simulator
+               activate System
+
+                   System --> Client : pauses the simulator and awaits for a new command
+               deactivate System
+
+               alt Resume Simulator
+                   Client -> System : asks to resume the simulator
+                   activate System
+
+                       System --> Client : resumes the simulator
+                   deactivate System
+
+               else Close Simulator
+                   Client -> System : asks to close the simulator
+                   activate System
+
+                       System --> Client : closes the simulator
+                       System --> Client : displays all the cargo generated and the success\nof the operation
+                   deactivate System
+               end
+           end
+       end
+@enduml

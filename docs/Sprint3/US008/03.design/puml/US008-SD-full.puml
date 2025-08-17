@@ -1,0 +1,340 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "Player" as Player
+participant ":AddRailwayLineUI" as UI
+participant ":AddRailwayLineController" as CTRL
+participant ":SimulatorController" as SIM_CTRL
+participant ":StationMapper" as STT_MPP
+participant ":LineTypeMapper" as LINE_TYPE_MPP
+participant "simulator\n:Simulator" as SIM
+participant "stationsDto\n:List<StationDto>" as STT_LIST_DTO
+participant "stationDto\n:StationDto" as STT_DTO
+participant ":LineTypeEnum" as LINE_TYPE_ENUM
+participant "lineTypesDto\n:List<LineTypeEnumDto>" as LINE_TYPE_LIST_DTO
+participant "lineTypeDto:LineTypeEnumDto" as LINE_TYPE_DTO
+participant "map\n:Map" as MAP
+participant "newLine\n:RailwayLine" as RAIL
+
+activate Player
+
+    Player -> UI : asks to build a railway line between two stations
+    activate UI
+
+        UI --> CTRL** : create(simulatorController)
+
+        UI -> CTRL : getStations()
+        activate CTRL
+
+            CTRL --> SIM_CTRL : getCurrentSimulator()
+            activate SIM_CTRL
+
+                SIM_CTRL --> CTRL : simulator
+            deactivate SIM_CTRL
+
+            CTRL -> SIM : getStations()
+            activate SIM
+
+                SIM --> CTRL : stations
+            deactivate SIM
+
+            CTRL -> STT_MPP : toDTO(stations)
+            activate STT_MPP
+
+                STT_MPP --> STT_LIST_DTO** : create()
+
+                loop for station in stations
+                    STT_MPP -> STT_MPP : toDTO(station)
+                    activate STT_MPP
+
+                        STT_MPP --> STT_DTO** : create(station)
+
+                        STT_MPP --> STT_MPP : stationDto
+                    deactivate STT_MPP
+
+                    STT_MPP -> STT_LIST_DTO : add(stationDto)
+                    activate STT_LIST_DTO
+
+                        STT_LIST_DTO --> STT_MPP : true
+                    deactivate STT_LIST_DTO
+                end loop
+
+                STT_MPP --> CTRL : stationsDto
+            deactivate STT_MPP
+
+            CTRL --> UI : stationsDto
+        deactivate CTRL
+
+        UI --> Player : shows list of stations
+    deactivate UI
+
+    Player -> UI : selects first station
+    activate UI
+
+        UI --> UI : keepFirstStation(firstStationDto)
+
+        UI -> CTRL : getStationsExceptStation(firstStationDto)
+        activate CTRL
+
+            CTRL --> SIM_CTRL : getCurrentSimulator()
+            activate SIM_CTRL
+
+                SIM_CTRL --> CTRL : simulator
+            deactivate SIM_CTRL
+
+            CTRL -> SIM : getStationsExceptStation(firstStationDto)
+            activate SIM
+
+                SIM -> STT_DTO : getName()
+                activate STT_DTO
+
+                    STT_DTO --> SIM : stationName
+                deactivate STT_DTO
+
+                SIM -> SIM : getStationByName(stationName)
+                activate SIM
+
+                    SIM --> SIM : station
+                deactivate SIM
+
+                SIM -> SIM : getStationsExceptStation(station)
+                activate SIM
+
+                    SIM --> SIM : stations
+                deactivate SIM
+
+                SIM --> CTRL : stations
+            deactivate SIM
+
+            CTRL -> STT_MPP : toDTO(stations)
+            activate STT_MPP
+
+                STT_MPP --> STT_LIST_DTO : create()
+
+                loop for station in stations
+                    STT_MPP -> STT_MPP : toDTO(station)
+                    activate STT_MPP
+
+                        STT_MPP --> STT_DTO : create(station)
+
+                        STT_MPP --> STT_MPP : stationDto
+                    deactivate STT_MPP
+
+                    STT_MPP -> STT_LIST_DTO : add(stationDto)
+                    activate STT_LIST_DTO
+
+                        STT_LIST_DTO --> STT_MPP : true
+                    deactivate STT_LIST_DTO
+                end loop
+
+                STT_MPP --> CTRL : stationsDto
+            deactivate STT_MPP
+
+            CTRL --> UI : stationsDto
+        deactivate CTRL
+
+        UI --> Player : shows list of stations except\nthe previously selected station
+    deactivate UI
+
+    Player --> UI : selects second station
+    activate UI
+
+        UI --> UI : keepSecondStation(secondStationDto)
+
+        UI -> CTRL : getLineTypes()
+        activate CTRL
+
+            CTRL -> LINE_TYPE_ENUM : values()
+            activate LINE_TYPE_ENUM
+
+                LINE_TYPE_ENUM --> CTRL : lineTypes
+            deactivate LINE_TYPE_ENUM
+
+            CTRL -> LINE_TYPE_MPP : toDTO(lineTypes)
+            activate LINE_TYPE_MPP
+
+                LINE_TYPE_MPP --> LINE_TYPE_LIST_DTO** : create()
+
+                loop for lineType in lineTypes
+                    LINE_TYPE_MPP -> LINE_TYPE_MPP : toDTO(lineType)
+                    activate LINE_TYPE_MPP
+
+                        LINE_TYPE_MPP --> LINE_TYPE_DTO** : create(lineType)
+
+                        LINE_TYPE_MPP --> LINE_TYPE_MPP : lineTypeDto
+                    deactivate LINE_TYPE_MPP
+
+                    LINE_TYPE_MPP -> LINE_TYPE_LIST_DTO : add(lineTypeDto)
+                    activate LINE_TYPE_LIST_DTO
+
+                        LINE_TYPE_LIST_DTO --> LINE_TYPE_MPP : true
+                    deactivate LINE_TYPE_LIST_DTO
+                end loop
+
+                LINE_TYPE_MPP --> CTRL : lineTypesDto
+            deactivate LINE_TYPE_MPP
+
+            CTRL --> UI : lineTypesDto
+        deactivate CTRL
+
+        UI --> UI : keepLineTypes(lineTypesDto)
+
+        loop for lineTypeDto in lineTypesDto
+            UI -> CTRL : getLineTypeName(lineTypeDto)
+            activate CTRL
+
+                CTRL -> LINE_TYPE_DTO : getName()
+                activate LINE_TYPE_DTO
+
+                    LINE_TYPE_DTO --> CTRL : lineTypeName
+                deactivate LINE_TYPE_DTO
+
+                CTRL --> UI : lineTypeName
+            deactivate CTRL
+
+            UI --> UI : keepLineTypeName(lineTypeName)
+        end loop
+
+        UI --> Player : requests a line type and whether or not\nthe new line is electrified
+    deactivate UI
+
+    Player -> UI : selects line type and (not) electrified option
+    activate UI
+
+        UI -> CTRL : createRailwayLine(firstStationDto, secondStationDto, lineTypeDto, isElectric)
+        activate CTRL
+
+            CTRL -> SIM_CTRL : getCurrentSimulator()
+            activate SIM_CTRL
+
+                SIM_CTRL --> CTRL : simulator
+            deactivate SIM_CTRL
+
+            CTRL -> STT_MPP : toModel(firstStationDto, simulator)
+            activate STT_MPP
+
+                STT_MPP -> STT_DTO : getName()
+                activate STT_DTO
+
+                    STT_DTO --> STT_MPP : stationName
+                deactivate STT_DTO
+
+                STT_MPP -> SIM : getStationByName(stationName)
+                activate SIM
+
+                    SIM --> STT_MPP : station
+                deactivate SIM
+
+                STT_MPP --> CTRL : firstStation
+            deactivate STT_MPP
+
+            CTRL -> STT_MPP : toModel(secondStationDto, simulator)
+            activate STT_MPP
+
+                STT_MPP -> STT_DTO : getName()
+                activate STT_DTO
+
+                    STT_DTO --> STT_MPP : stationName
+                deactivate STT_DTO
+
+                STT_MPP -> SIM : getStationByName(stationName)
+                activate SIM
+
+                    SIM --> STT_MPP : station
+                deactivate SIM
+
+                STT_MPP --> CTRL : secondStation
+            deactivate STT_MPP
+
+            CTRL -> LINE_TYPE_MPP : toModel(lineTypeDto, simulator)
+            activate LINE_TYPE_MPP
+
+                LINE_TYPE_MPP -> LINE_TYPE_DTO : getName()
+                activate LINE_TYPE_DTO
+
+                    LINE_TYPE_DTO --> LINE_TYPE_MPP : lineTypeName
+                deactivate LINE_TYPE_DTO
+
+                LINE_TYPE_MPP -> SIM : getLineTypeByName(lineTypeName)
+                activate SIM
+
+                    SIM --> LINE_TYPE_MPP : lineType
+                deactivate SIM
+
+                LINE_TYPE_MPP --> CTRL : lineType
+            deactivate LINE_TYPE_MPP
+
+            CTRL -> SIM : createRailwayLine(firstStation, secondStation, lineType, isElectric)
+            activate SIM
+
+                SIM -> SIM : getMapByName()
+                activate SIM
+
+                    SIM --> SIM : map
+                deactivate SIM
+
+                SIM -> MAP : getScale()
+                activate MAP
+
+                    MAP --> SIM : scale
+                deactivate MAP
+
+                SIM --> RAIL** : create(firstStation, secondStation, lineType, isElectric, scale)
+
+                alt existingLine null
+                    SIM -> SIM : validateRailwayLine(newLine)
+                    activate SIM
+
+                        SIM -> SIM : getRailwayLine(firstStation, secondStation)
+                        activate SIM
+
+                            SIM --> SIM : null
+                        deactivate SIM
+
+                        SIM --> SIM : true
+                    deactivate SIM
+
+                else existingLine not null
+                    SIM -> SIM : validateRailwayLine(newLine)
+                    activate SIM
+
+                        SIM -> SIM : getRailwayLine(firstStation, secondStation)
+                        activate SIM
+
+                            SIM --> SIM : existingLine
+                        deactivate SIM
+                            note right of SIM
+                                newLine is better than existingLine (Main Success Scenario)
+                            end note
+
+                            SIM -> SIM : removeRailwayLine(existingLine)
+                            activate SIM
+
+                                SIM --> SIM : true
+                            deactivate SIM
+
+                            SIM --> SIM : true
+                        deactivate SIM
+                end alt
+
+                SIM -> SIM : addRailwayLine(newLine)
+                activate SIM
+
+                    SIM --> SIM : true
+                deactivate SIM
+
+                SIM --> CTRL : true
+            deactivate SIM
+
+            CTRL --> UI : true
+        deactivate CTRL
+
+        UI --> Player : displays operation success
+deactivate Player
+
+@enduml

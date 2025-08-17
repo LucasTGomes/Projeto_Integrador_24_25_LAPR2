@@ -1,0 +1,107 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+actor "Editor" as EDT
+participant ":CreateMapUI"        as UI
+participant ":CreateMapController" as CTRL
+participant "Repositories"         as REPOS
+participant "repositories\n:Repositories" as REPOS_SINGLETON
+participant "mapRepository\n:MapRepository"  as MAP_REPO
+participant ":MapMapper" as MAPPER
+participant "mapDTO\n:MapDTO" as DTO
+participant "map\n:Map" as MAP
+
+activate EDT
+
+    EDT -> UI : asks to create a map
+    activate UI
+        UI --> CTRL** : create()
+        UI --> EDT : requests the map data (name, sizeX, sizeY, scale)
+    deactivate UI
+
+    EDT -> UI : types requested data
+    activate UI
+        UI --> UI : keepData(name, sizeX, sizeY, scale)
+        UI --> EDT : shows all data and requests confirmation
+    deactivate UI
+
+    EDT -> UI : confirms data
+    activate UI
+        UI -> UI : createDTO(name, sizeX, sizeY, scale)
+            activate UI
+                UI --> UI  : mapDTO
+            deactivate UI
+        UI -> CTRL : createMap(mapDTO)
+        activate CTRL
+            CTRL -> REPOS : getInstance()
+            activate REPOS
+                REPOS --> CTRL : repositories
+            deactivate REPOS
+
+            CTRL -> REPOS_SINGLETON : getMapRepository()
+            activate REPOS_SINGLETON
+                REPOS_SINGLETON --> CTRL : mapRepository
+            deactivate REPOS_SINGLETON
+
+            CTRL -> MAP_REPO : createMap(mapDTO)
+            activate MAP_REPO
+                MAP_REPO -> MAPPER: toModel(mapDTO)
+                activate MAPPER
+                    MAPPER -> DTO : getName()
+                    activate DTO
+                        DTO --> MAPPER : name
+                    deactivate DTO
+
+                    MAPPER -> DTO : getSizeX()
+                    activate DTO
+                        DTO --> MAPPER : sizeX
+                    deactivate DTO
+
+                    MAPPER -> DTO : getSizeY()
+                    activate DTO
+                        DTO --> MAPPER : sizeY
+                    deactivate DTO
+
+                    MAPPER -> DTO : getScale()
+                    activate DTO
+                        DTO --> MAPPER :scale
+                    deactivate DTO
+
+                    MAPPER -> MAP** : create(name, sizeX, sizeY, scale)
+                    MAPPER --> MAP_REPO : map
+                deactivate MAPPER
+
+
+                note right of MAP
+                    Map constructor
+                    normally validates
+                    arguments.
+                end note
+
+                MAP_REPO -> MAP_REPO : addMap(map)
+                activate MAP_REPO
+                    MAP_REPO -> MAP_REPO : validateMap(map)
+                    activate MAP_REPO
+                        MAP_REPO --> MAP_REPO : saveMap()
+                        MAP_REPO --> MAP_REPO : true
+                    deactivate MAP_REPO
+                    MAP_REPO --> MAP_REPO : true
+                deactivate MAP_REPO
+
+                MAP_REPO --> CTRL : true
+            deactivate MAP_REPO
+
+            CTRL --> UI : true
+        deactivate CTRL
+
+        UI --> EDT : displays operation success
+    deactivate UI
+
+deactivate EDT
+@enduml

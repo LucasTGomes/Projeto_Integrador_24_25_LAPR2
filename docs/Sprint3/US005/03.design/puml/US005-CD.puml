@@ -1,0 +1,90 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+class BuildStationUI{
+}
+
+class BuildStationController {
+    +CreateBuildStationController()
+    +getCurrentSimulator(): Simulator
+    +checksIfLocationIsAvailable(x,y): boolean
+    +getStationType(): StationTypeEnum
+    +getStationCenter(): StationCenterEnum
+    +getStationName(): String
+    +hasSufficientBudget(): boolean
+    +buildStation(stationDTO)
+}
+
+
+class SimulatorController {
+    +getCurrentSimulator(): Simulator
+}
+
+class Simulator{
+    +isLocationAvailable(x,y): boolean
+    +getNearestCity(x,y): City
+    +getCurrentBudget(): double
+    +createStation(stationDTO)
+    +addStation(station) : boolean
+    -validateStation(station): boolean
+    -deductBalance(price):boolean
+    -setCurrentBudget(budget)
+}
+
+class StationMapper{
+    +toModel(stationDTO)
+}
+
+class StationDTO{
+    -name: String
+    -x: int
+    -y: int
+    -type: StationTypeEnum
+    -center: StationCenterEnum
+    +getName():
+    +getXCoordinate()
+    +getYCoordinate()
+    +getTyper()
+    +getCenter()
+}
+
+class Station{
+    -name: String
+    -x: int
+    -y: int
+    -type: StationTypeEnum
+    -center: StationCenterEnum
+    +Station(name,x,y,type,center)
+}
+
+enum StationTypeEnum{
+    +getStationCenter(): StationCenterEnum
+}
+
+enum StationCenterEnum{
+    +getStationType(): StationTypeEnum
+}
+
+
+BuildStationUI -> "1" BuildStationController : controller
+BuildStationController ..> StationMapper
+BuildStationController ..> SimulatorController
+BuildStationController ..> Simulator
+BuildStationController ..> "1" StationCenterEnum
+BuildStationController ..> "1" StationTypeEnum
+BuildStationController ..> Station
+StationMapper ..> StationDTO
+StationMapper -> "*" Station
+Station -> "1" StationCenterEnum
+Station -> "1" StationTypeEnum
+Simulator -> "*" Station : stations
+SimulatorController --> "1" Simulator : simulator
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Player" as Player
+participant ":System" as System
+
+activate Player
+
+    Player -> System : asks for all stations list
+    activate System
+
+        System --> Player : shows all stations list and asks to select one
+    deactivate System
+
+    Player -> System : selects a station
+    activate System
+
+        System --> Player : displays operation success and all station details
+    deactivate System
+
+
+@enduml

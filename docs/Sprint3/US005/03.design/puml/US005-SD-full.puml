@@ -1,0 +1,246 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "Player" as Player
+participant ":BuildStationUI" as UI
+participant ":BuildStationController" as CTRL
+participant ":SimulatorController" as SIM_CTRL
+participant "simulator\n:Simulator" as SIM
+participant ":StationTypeEnum" as STATION_TYPE
+participant ":StationCenterEnum" as STATION_ENUM
+participant ":StationMapper" as MAPPER
+participant "stationDTO\n:StationDTO" as DTO
+participant "station: Station" as STATION
+
+
+activate Player
+
+    Player -> UI : asks to build a station
+        activate UI
+
+            UI --> CTRL** : create(simulatorController)
+            UI -> CTRL : getCurrentSimulator()
+            activate CTRL
+
+                CTRL -> SIM_CTRL : getCurrentSimulator()
+                activate SIM_CTRL
+
+                    SIM_CTRL --> CTRL : simulator
+                deactivate SIM_CTRL
+
+            CTRL --> CTRL : keepCurrentSimulator(simulator)
+
+            CTRL --> UI : simulator
+            deactivate CTRL
+
+
+        UI --> Player : requests coordinates X and Y of the station
+        deactivate UI
+
+        Player -> UI : types the requested coordinates
+        activate UI
+
+            UI -> CTRL : checksIfLocationIsAvailable(x,y)
+            activate CTRL
+
+                CTRL -> SIM_CTRL : getCurrentSimulator()
+                    activate SIM_CTRL
+
+                        SIM_CTRL --> CTRL : simulator
+                    deactivate SIM_CTRL
+
+                CTRL -> SIM : isLocationAvailable (x, y)
+                activate SIM
+
+                    SIM --> CTRL : true
+                deactivate SIM
+
+                CTRL --> UI : true
+            deactivate CTRL
+
+            UI --> Player : informs that the location is available and requests the station's type
+        deactivate UI
+
+            Player -> UI : chooses station's type (Station, Terminal or Depot)
+        activate UI
+
+            UI -> CTRL: getStationType()
+            activate CTRL
+
+                CTRL -> STATION_TYPE : getStationType()
+                activate STATION_TYPE
+
+                    STATION_TYPE --> CTRL : stationType
+                deactivate STATION_TYPE
+
+            CTRL --> CTRL: keepStationType(stationType)
+            CTRL --> UI: stationType
+            deactivate CTRL
+
+        alt Station
+            UI --> Player :  requests the center of the Station (NE,SE,NW or SW)
+            deactivate UI
+
+            Player -> UI : types the center
+            activate UI
+                UI -> CTRL: getStationCenter()
+                    activate CTRL
+
+                                CTRL -> STATION_ENUM : getStationCenter()
+                                activate STATION_ENUM
+
+                                    STATION_ENUM --> CTRL : stationCenter
+                                deactivate STATION_ENUM
+
+                            CTRL --> CTRL: keepStationCenter(stationCenter)
+                            CTRL --> UI: stationCenter
+                    deactivate CTRL
+
+            UI --> Player : center selected successfully
+            deactivate UI
+
+            Player -> UI : confirms center
+            activate UI
+
+        end
+
+        UI -> CTRL: getStationName()
+        activate CTRL
+
+            CTRL -> SIM_CTRL : getCurrentSimulator()
+            activate SIM_CTRL
+
+                SIM_CTRL --> CTRL : simulator
+            deactivate SIM_CTRL
+
+            CTRL-> SIM : getNearestCity(x,y)
+            activate SIM
+
+            SIM -->CTRL : nearestCity()
+            deactivate SIM
+
+            CTRL --> UI : stationName
+         deactivate CTRL
+
+        UI --> Player : recommends station's name based on the nearest city, shows all data and requests confirmation
+        deactivate UI
+
+         Player -> UI : accepts the name proposed
+         activate UI
+
+            UI -> CTRL : hasSufficientBudget()
+            activate CTRL
+
+                CTRL -> SIM_CTRL : getCurrentSimulator()
+                    activate SIM_CTRL
+
+                       SIM_CTRL --> CTRL : simulator
+                    deactivate SIM_CTRL
+                CTRL -> SIM : getCurrentBudget()
+                activate SIM
+                    SIM --> CTRL : true
+                deactivate SIM
+                CTRL --> UI : true
+            deactivate CTRL
+
+            UI --> Player : shows all data and asks for confirmation
+         deactivate UI
+
+         Player -> UI : confirms data
+         activate UI
+
+            UI -> UI : createDTO(name, x, y, type, center)
+            activate UI
+                UI --> UI : stationDTO
+            deactivate UI
+
+            UI -> CTRL : buildStation(stationDTO)
+
+
+            activate CTRL
+
+                CTRL -> SIM_CTRL : getCurrentSimulator()
+                    activate SIM_CTRL
+
+                    SIM_CTRL --> CTRL : simulator
+                deactivate SIM_CTRL
+                CTRL -> SIM : createStation(stationDTO))
+                activate SIM
+
+                    SIM -> MAPPER : toModel((stationDTO)
+                    activate MAPPER
+                        MAPPER -> DTO: getName()
+                            activate DTO
+                                DTO --> MAPPER : name
+                            deactivate DTO
+                        MAPPER -> DTO : getXCoordinate()
+                            activate DTO
+                            DTO --> MAPPER : xCoordinate
+                            deactivate DTO
+                        MAPPER -> DTO : getYCoordinate()
+                            activate DTO
+                                DTO --> MAPPER : yCoordinate
+                            deactivate DTO
+                        MAPPER -> DTO : getType()
+                            activate DTO
+                                DTO --> MAPPER : type
+                            deactivate DTO
+                        MAPPER -> DTO : getCenter()
+                            activate DTO
+                                DTO --> MAPPER : center
+                            deactivate DTO
+                    MAPPER -> STATION** : create(name, x, y, type, center)
+
+                    note right of STATION
+                        Station constructor
+                        normally validates
+                        arguments.
+                    end note
+
+                    MAPPER --> SIM : station
+                    deactivate MAPPER
+
+                SIM -> SIM : addStation(station)
+                activate SIM
+
+                    SIM -> SIM : validateStation(station))
+
+                    activate SIM
+
+                                        SIM --> SIM : true
+                                    deactivate SIM
+
+                                    SIM -> SIM : deductBalance(price)
+                                    activate SIM
+
+                                        SIM -> SIM : setCurrentBudget(budget)
+
+                                        SIM --> SIM : true
+                                    deactivate SIM
+
+                                    SIM -> SIM : saveSimulator()
+
+                                    SIM --> SIM : true
+                                    deactivate SIM
+
+                                SIM --> CTRL : true
+                            deactivate SIM
+
+
+
+
+
+
+                            CTRL --> UI : true
+                        deactivate CTRL
+
+            UI --> Player : displays operations success
+         deactivate UI
+
+
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+actor "Player" as Player
+participant ":System" as System
+
+activate Player
+
+    Player -> System : asks to assign the selected train to a route
+    activate System
+
+        System --> Player : shows list of valid stations and requests to\nselect starting station
+    deactivate System
+
+    /'
+        NOTAS:
+        Não sei se o sistema ferroviário é tudo ligado. Tipo:
+        A     C
+        |     |
+        |     |
+        B     D
+        este sistema acima não está interligado, não tem como ir de um trilho ao outro,
+        enquanto:
+        A-----C
+        |     |
+        |     |
+        B     D
+        este sistema acima está interligado, tem como ir de qualquer linha pra outra qualquer linha.
+        Provavelmente não é obrigatório que esteja interligado, então deve-se verificar
+        quais estações que estão ligadas à estação inicial selecionada.
+    '/
+
+    Player -> System : selects starting station
+    activate System
+
+        System --> Player : shows list of valid stations that can be\nreached from the starting station and\nrequests to select ending station
+    deactivate System
+
+    Player -> System : selects ending station
+    activate System
+
+        System --> Player : shows list of stations included in route\nand their respective lists of cargo to be\npicked up and dropped off, and asks\nfor confirmation
+    deactivate System
+
+    Player -> System : confirms command
+    activate System
+
+        System --> Player : displays operation success
+    deactivate System
+
+@enduml

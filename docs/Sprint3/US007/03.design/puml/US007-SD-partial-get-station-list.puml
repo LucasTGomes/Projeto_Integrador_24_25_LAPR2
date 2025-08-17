@@ -1,0 +1,66 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+participant ":StationDetailsController" as CTRL
+participant ":SimulatorController" as SIM_CTRL
+participant "simulator\n:Simulator" as STAT_REPO
+participant "StationDetailsMapper\n:AddCityMapper" as MAPPER
+participant "ListStation\n:List<Station>" as MAP_LIST
+participant "ListStationDTO\n:List<StationDTO>" as MAP_LIST_DTO
+participant "stationDTO\n:StationDTO" as MAP_DTO
+
+autonumber 3
+
+ -> CTRL : getStationList()
+autonumber 3.1
+activate CTRL
+    group Get Station List
+                      CTRL -> SIM_CTRL : getCurrentSimulator()
+
+                                      activate SIM_CTRL
+                                          SIM_CTRL --> CTRL : simulator
+                                      deactivate SIM_CTRL
+
+
+                                      CTRL -> STAT_REPO : getStationList
+                                      activate STAT_REPO
+                                      STAT_REPO -> MAP_LIST** : create()
+                                          STAT_REPO --> CTRL : stationList
+
+                                      deactivate STAT_REPO
+                                      CTRL -> MAPPER : toDTO(stationList)
+                                                      activate MAPPER
+                                                         MAPPER -> MAP_LIST_DTO** : create()
+                                                         loop for each map on map list
+                                                              MAPPER -> MAP_LIST : getStation()
+                                                              activate MAP_LIST
+                                                              MAP_LIST --> MAPPER : station
+                                                              deactivate MAP_LIST
+
+                                                              MAPPER -> MAPPER : toDTO(station)
+                                                              activate MAPPER
+                                                              MAPPER -> MAP_DTO** : create (station)
+                                                              MAPPER --> MAPPER : stationDTO
+                                                              deactivate MAPPER
+
+                                                              MAPPER -> MAP_LIST_DTO : add(stationDTO)
+                                                              activate MAP_LIST_DTO
+                                                              end
+                                                              MAP_LIST_DTO --> MAPPER : stationListDTO
+                                                              deactivate MAP_LIST_DTO
+
+                                                         MAPPER --> CTRL : stationListDTO
+                                                         deactivate MAPPER
+
+    end
+    autonumber 4
+    <-- CTRL  : stationList
+deactivate CTRL
+
+@enduml

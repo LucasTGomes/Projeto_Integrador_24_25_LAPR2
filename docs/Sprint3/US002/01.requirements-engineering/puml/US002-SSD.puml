@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Editor" as Editor
+participant ":System" as System
+
+activate Editor
+
+    Editor -> System : asks to add an industry
+    activate System
+
+        System --> Editor : shows a list of all the maps and asks to select one
+    deactivate System
+
+    Editor -> System : selects one map
+    activate System
+
+     System --> Editor : requests coordinates  X and Y of the industry
+    deactivate System
+
+        Editor -> System : types requested data
+    activate System
+
+        System --> Editor : checks if the location is available
+        System --> Editor : displays available industries from the current scenario
+        System --> Editor : requests industry type (Primary, Transforming, or Mixed)
+    deactivate System
+
+        Editor -> System : chooses industries type
+    activate System
+
+        System --> Editor : shows all data and asks for confirmation
+    deactivate System
+
+        Editor -> System : confirms data
+    activate System
+
+        System --> Editor : displays operations success
+    deactivate System
+
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' UI Layer
+class StationDetailsUI {
+  +getStationList(): List<StationDTO>
+  +getStationDetail(): StationDetailDTO
+}
+
+' Controller Layer
+class StationDetailsController {
+  +getStationList(): List<StationDTO>
+  -getSimulator(): Simulator
+}
+
+' Application Layer (Mapper)
+class StationDetailsMapper {
+  +toDTO(stations: List<Station>): List<StationDTO>
+  +toDTO(station: Station): StationDTO
+}
+
+' Simulator Controller
+class SimulatorController {
+  +getCurrentSimulator(): Simulator
+}
+
+' Domain Layer
+class Simulator {
+  +getStationList(): List<Station>
+}
+
+' DTO Layer
+class StationDTO {
+  + create(station) : StationDTO
+  +getStationDetail(): StationDetailDTO
+}
+
+' Associations
+
+StationDetailsUI --> StationDetailsController
+StationDetailsController ..> SimulatorController : getSimulator()
+StationDetailsController ..> Simulator : getStationList()
+StationDetailsController --> StationDetailsMapper : toDTO()
+StationDetailsMapper --> StationDTO
+StationDetailsUI ..> StationDTO : getStationDetail()
+@enduml

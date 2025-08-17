@@ -1,0 +1,18 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Player" as Client
+participant ":System" as System
+
+activate Client
+
+    Client -> System : asks to list all trains
+    activate System
+
+        System --> Client : displays all trains data according to the acceptance\ncriteria and the success of the operation
+    deactivate System
+@enduml

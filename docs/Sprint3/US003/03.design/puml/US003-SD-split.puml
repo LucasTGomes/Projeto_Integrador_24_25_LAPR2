@@ -1,0 +1,89 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "Editor" as EDT
+participant ":AddCityUI" as UI
+participant ":AddCityController" as CTRL
+participant "mapRepository\n:MapRepository" as MAP_REPO
+
+activate EDT
+
+        EDT -> UI : asks to add a city
+        activate UI
+            UI --> CTRL** : create()
+
+            UI -> CTRL : getMapsList()
+            activate CTRL
+             ref over CTRL
+                        Get Maps List
+
+              end ref
+
+                CTRL --> UI : mapsListDTO
+            deactivate CTRL
+
+            UI --> EDT : shows a list of all maps and ask to select one
+        deactivate UI
+
+    EDT -> UI : selects one map
+    activate UI
+        UI --> UI : keepOption(selectedMapDTO)
+        UI --> EDT : requests the city data (name, the number of house blocks and the XY position)
+    deactivate UI
+
+    EDT -> UI : types requested data
+    activate UI
+        UI --> UI : keepData(name, the number of\n house blocks and the XY position)
+        deactivate CTRL
+
+        alt House Blocks Type
+        UI --> EDT : asks to select on way to apply the house blocks(AUTO or MANUALLY)
+
+
+
+        deactivate UI
+
+        EDT -> UI : selects one option
+        activate UI
+
+        end
+        UI --> UI : keepOption(houseBlockOpt)
+
+        UI --> EDT : shows all data and requests confirmation
+    deactivate UI
+
+    EDT -> UI : confirms data
+    activate UI
+        UI -> CTRL : addCity(selectedMap, name,\n numHouseBlock, xyPos, houseBlockOpt)
+        activate CTRL
+        CTRL -> CTRL :getMapRepository()
+            activate CTRL
+              ref over CTRL
+                   Get Map Repository
+
+                   end ref
+            CTRL --> CTRL: mapRepository
+            deactivate CTRL
+
+              CTRL -> MAP_REPO: addCity(reference, description, informalDescription,\ntechnicalDescription, duration, cost, taskCategory, employee)
+            activate MAP_REPO
+
+                ref over MAP_REPO
+                    Add City
+
+                end
+                MAP_REPO --> CTRL: true
+            deactivate MAP_REPO
+            CTRL --> UI: true
+            deactivate CTRL
+            UI --> EDT: displays operation success
+    deactivate UI
+
+deactivate EDT
+
+@enduml

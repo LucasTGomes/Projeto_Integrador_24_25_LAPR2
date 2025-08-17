@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":AddCityController" as CTRL
+participant "Repositories" as REPOS
+participant "repositories\n:Repositories" as REPOS_SINGLETON
+
+autonumber 25
+-> CTRL : getMapRepository()
+
+autonumber 12.1
+
+activate CTRL
+    ' LIXO - acrescentava Object, coerente com diagrama split
+    group Get Map Repository
+
+          CTRL -> REPOS: getInstance()
+           activate REPOS
+
+                  REPOS --> CTRL: repositories
+
+          deactivate REPOS
+
+          CTRL -> REPOS_SINGLETON: getMapRepository()
+        activate REPOS_SINGLETON
+
+                REPOS_SINGLETON --> CTRL: mapRepository
+    deactivate REPOS_SINGLETON
+
+    end group
+
+    autonumber 13
+    <-- CTRL : mapRepository
+
+deactivate CTRL
+
+
+@enduml

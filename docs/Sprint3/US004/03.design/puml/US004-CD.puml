@@ -1,0 +1,76 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+class CreateScenarioUI {
+}
+
+class CreateScenarioController {
+    +getMapList(): List<Map>
+    +getMapByName(name: String): Map
+    +getPortsList(): List<Industry>
+    +createScenario(name: String, year: int, description: String, selectedMap: Map, fuelTypes: List<FuelTypeEnum>, industries: List<Industry>, locomotives: List<LocomotiveType>): Scenario
+    +increaseIndustryProductivity(industry: Industry, percentage: double)
+    -filterPortsFromIndustryList(): List<Industry>
+}
+
+class Repositories {
+    +getInstance(): Repositories
+    +getMapRepository(): MapRepository
+}
+
+class MapRepository {
+    +getMapList(): List<Map>
+    +getMapByName(name: String): Map
+}
+
+class Map {
+    +getIndustryList(): List<Industry>
+    +createScenario(...): Scenario
+    +addScenario(scenario: Scenario)
+    +validateScenario(scenario: Scenario): boolean
+    +getScenario(): Scenario
+    +scenarios: List<Scenario>
+}
+
+class Scenario {
+    +getIndustryList(): List<Industry>
+    +increaseIndustryProductivity(industry: Industry, percentage: double)
+    +industries: List<Industry>
+    +locomotives: List<LocomotiveType>
+    +fuelTypes: List<FuelTypeEnum>
+}
+
+class Industry {
+    +setProduction(rate: int)
+    +increaseProduction(percentage: double)
+    -type: IndustryTypeEnum
+    -production: int
+}
+
+class LocomotiveType {
+    -fuelType: FuelTypeEnum
+    +getFuelType(): FuelTypeEnum
+}
+
+class FuelTypeEnum {
+}
+
+class IndustryTypeEnum {
+}
+
+CreateScenarioUI --> CreateScenarioController
+CreateScenarioController ..> Repositories
+CreateScenarioController ..> MapRepository
+CreateScenarioController ..> Map
+CreateScenarioController ..> Scenario
+CreateScenarioController ..> Industry
+Scenario --> Industry
+Scenario --> LocomotiveType
+LocomotiveType --> FuelTypeEnum
+Industry --> IndustryTypeEnum
+Map --> Scenario
+
+@enduml

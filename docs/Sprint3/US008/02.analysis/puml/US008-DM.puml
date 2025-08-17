@@ -1,0 +1,53 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+'title Domain Model
+class Player{
+    username
+    email
+    password
+}
+
+class Simulator {
+    name
+    year
+    status
+    grid
+    initialBudget
+    currentBudget
+}
+
+class RailwayLine {
+    length
+    cost
+    lineType
+}
+
+class ElectrifiedLine
+
+class Station {
+    name
+    type
+    price
+    positionX
+    positionY
+}
+
+Player "1" -- "1" Simulator : > plays
+Player "1" -- "*" Station : > builds
+Player "1" -- "1..*" Station : > selects
+Player "1" -- "*" RailwayLine : > builds
+Simulator "1" -- "*" RailwayLine : > keeps
+RailwayLine <|-- ElectrifiedLine
+RailwayLine "1" -- "2" Station : > connected to
+
+@enduml

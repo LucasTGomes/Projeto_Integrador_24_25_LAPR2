@@ -1,0 +1,59 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Player" as Player
+participant ":System" as System
+
+activate Player
+
+    Player -> System : asks to build a station
+        activate System
+
+    System --> Player : requests coordinates  X and Y of the station
+        deactivate System
+
+    Player -> System : types requested coordinates
+        activate System
+
+    alt Overbuilding
+        System --> Player : the locations is unavailable, requests a new location
+            deactivate System
+
+        Player -> System : chooses another location
+            activate System
+    end
+
+    System --> Player : checks of the location is available and requests the station's type ( Terminal, Depot or Station)
+        deactivate System
+
+    Player -> System : chooses station's type
+        activate System
+
+    alt Station
+        System --> Player :  requests the center of the Station (NE,SE,NW or SW)
+        deactivate System
+
+        Player -> System : types the center
+        activate System
+    end
+
+    System --> Player : recommends station's name based on the nearest city, shows all data and requests confirmation
+        deactivate System
+
+    Player -> System : accepts the name proposed
+        activate System
+
+    System --> Player : shows all data and asks for confirmation
+        deactivate System
+
+    Player -> System : confirms data
+        activate System
+
+    System --> Player : displays operations success
+        deactivate System
+
+@enduml

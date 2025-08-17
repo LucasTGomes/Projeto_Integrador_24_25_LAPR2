@@ -1,0 +1,72 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+' left to right direction
+class CreateMapUI {
+}
+
+
+class CreateMapController {
+    +CreateMapController()
+    +createMap(name: String, sizeX: int, sizeY: int, scale: int): boolean
+}
+
+
+class MapMapper{
++toModel(dto : MapDTO)
+}
+
+class MapDTO{
+    +name: String
+    +sizeX: int
+    +sizeY: int
+    +scale: float
+    +getName()
+    +getSizeX()
+    +getSizeY()
+    +getScale()
+}
+
+class Repositories {
+    -Repositories()
+    +getInstance(): Repositories
+    +getMapRepository(): MapRepository
+}
+
+class MapRepository {
+    +MapRepository()
+    +createMap(mapDTO : MapDTO)
+    +addMap(map: Map): boolean
+    -validateMap(map: Map): boolean
+}
+
+
+class Map {
+    -name: String
+    -sizeX: int
+    -sizeY: int
+    -scale: float
+    +Map(name: String, sizeX: int, sizeY: int, scale: float)
+}
+
+CreateMapUI -> "1" CreateMapController : controller
+CreateMapUI .> MapDTO
+
+CreateMapController ..> Repositories : repositories
+CreateMapController ..> MapRepository : mapRepository
+CreateMapController ..> Map : map
+CreateMapController ..> MapDTO
+
+CreateMapController..> MapMapper
+MapMapper ..> Map
+MapMapper ..> MapDTO
+
+
+Repositories --> Repositories: instance
+Repositories --> "1" MapRepository : mapRepository
+MapRepository "1" --> "*" Map
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Editor" as Editor
+participant ":System" as System
+
+activate Editor
+
+    Editor -> System : requests to create a scenario
+    activate System
+
+        System --> Editor : displays list of maps to select
+    deactivate System
+
+    Editor -> System : selects a map
+    activate System
+
+        System --> Editor : requests scenario data (name,year, available locomotives, \navailable industries and historical restrictions)
+    deactivate System
+
+        Editor -> System : types requested data
+    activate System
+
+        System --> Editor : shows all data and asks for confirmation
+    deactivate System
+
+        Editor -> System : confirms data
+    activate System
+
+        System --> Editor : displays operations success
+    deactivate System
+
+@enduml

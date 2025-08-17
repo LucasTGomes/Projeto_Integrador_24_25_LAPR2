@@ -1,0 +1,81 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+  class AddRailwayLineUI {
+  }
+
+  class AddRailwayLineController {
+    +getStations()
+    +getStationsExceptStation(firstStationDto)
+    +getLineTypes()
+    +getLineTypeName(lineTypeDto)
+    +createRailwayLine(firstStationDto, secondStationDto, lineTypeDto, isElectric)
+  }
+
+  class SimulatorController {
+    +getCurrentSimulator()
+  }
+
+  class StationMapper {
+    +toDTO(stations)
+    +toDTO(station)
+    +toModel(stationDto, simulator)
+  }
+
+  class LineTypeMapper {
+    +toDTO(lineTypes)
+    +toDTO(lineType)
+    +toModel(lineTypeDto, simulator)
+  }
+
+  class Simulator {
+    +getStations()
+    +getStationsExceptStation(excludedStationDto)
+    +getStationByName(stationName)
+    +getLineTypeByName(lineTypeName)
+    +createRailwayLine(firstStation, secondStation, lineType, isElectric)
+    -getMapByName()
+    -validateRailwayLine()
+    -getRailwayLine()
+    -removeRailwayLine(line)
+    -addRailwayLine(line)
+  }
+
+  class StationDto {
+    +getName()
+  }
+
+  enum LineTypeEnum {
+    +{static} values()
+  }
+
+  class LineTypeEnumDto {
+    +getName()
+  }
+
+  class Map {
+    +getScale()
+  }
+
+  class Station
+
+  class RailwayLine
+
+AddRailwayLineUI -> "1" AddRailwayLineController : controller
+AddRailwayLineController ..> SimulatorController
+AddRailwayLineController ..> Simulator
+AddRailwayLineController ..> StationMapper
+AddRailwayLineController ..> LineTypeEnum
+SimulatorController --> "1" Simulator : simulator
+StationMapper ..> Simulator
+StationMapper ..> StationDto
+StationMapper ..> Station
+LineTypeMapper ..> Simulator
+LineTypeMapper ..> LineTypeEnumDto
+LineTypeMapper ..> LineTypeEnum
+Simulator ..> Map
+Simulator --> "*" Station : stations
+Simulator --> "*" RailwayLine : railwayLines
+RailwayLine --> "1" LineTypeEnum : lineType
+
+@enduml

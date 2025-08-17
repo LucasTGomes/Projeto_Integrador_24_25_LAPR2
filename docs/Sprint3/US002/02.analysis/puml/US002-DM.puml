@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+class Editor {
+    username
+    email
+    password
+}
+
+class Map {
+    name
+    size
+    grid
+}
+
+class Element {
+    positionX
+    positionY
+}
+
+class Industry {
+    type
+}
+
+Editor "1" -- "1" Map : > selects
+Editor "1" -- "1..*" Industry : > adds
+Map "1" -- "1..*" Industry : > contains
+Element <|-- Industry
+
+@enduml

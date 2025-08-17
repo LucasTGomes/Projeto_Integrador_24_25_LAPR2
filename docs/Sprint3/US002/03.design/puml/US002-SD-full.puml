@@ -1,0 +1,200 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Editor" as Editor
+participant ":AddIndustryUI"         as UI
+participant ":AddIndustryController" as CTRL
+participant "Repositories"           as REPOS
+participant "repositories\n:Repositories" as REPOS_SINGLETON
+participant "mapRepository\n:MapRepository" as MAP_REPO
+participant ":IndustryTypeEnum" as IND_ENUM
+participant ":ListOfIndustriesEnum" as LIST_ENUM
+participant "Map" as MAP
+participant "industry\n:Industry"   as INDUSTRY
+participant ":IndustryDTO" as IND_DTO
+participant ":IndustryMapper" as MAPPER
+participant ":MapMapper" as MAP_MAPPER
+participant "listMap\n:List<Map>" as MAP_LIST
+participant "listMapDTO\n:List<MapDTO>" as MAP_LIST_DTO
+participant "mapDTO\n:MapDTO" as MAP_DTO
+
+activate Editor
+
+    Editor -> UI : asks to add an industry
+    activate UI
+
+        UI --> CTRL** : create()
+        UI -> CTRL : getMapList()
+        activate CTRL
+
+            CTRL -> REPOS : getInstance()
+            activate REPOS
+
+            REPOS --> CTRL: repositories
+            deactivate REPOS
+
+                CTRL -> REPOS_SINGLETON : getMapRepository()
+                activate REPOS_SINGLETON
+
+                REPOS_SINGLETON --> CTRL: mapRepository
+                deactivate REPOS_SINGLETON
+
+                    CTRL -> MAP_REPO : getMapList()
+                    activate MAP_REPO
+
+                    MAP_REPO -> MAP_LIST** : create()
+                    MAP_REPO --> CTRL : mapList
+                    deactivate MAP_REPO
+
+                        CTRL -> MAPPER : toDTO(mapList)
+                        activate MAPPER
+
+                        MAPPER -> MAP_LIST_DTO** : create()
+
+                        loop for each map on map list
+
+                        MAPPER -> MAP_LIST : getMap()
+                        activate MAP_LIST
+
+                        MAP_LIST --> MAPPER : map
+                        deactivate MAP_LIST
+
+                        MAPPER -> MAPPER : toDTO(map)
+
+                        MAPPER -> MAP_DTO** : create (map)
+                        MAPPER --> MAPPER : mapDTO
+
+                        MAPPER -> MAP_LIST_DTO : add(mapDTO)
+                        activate MAP_LIST_DTO
+                        end
+
+                        MAP_LIST_DTO --> MAPPER : mapListDTO
+                        deactivate MAP_LIST_DTO
+
+        MAPPER --> CTRL : mapListDTO
+        deactivate MAPPER
+
+    CTRL --> UI : mapListDTO
+    deactivate CTRL
+
+    UI --> Editor : shows a list of all maps and ask to select one
+    deactivate UI
+
+
+    Editor -> UI : selects one map from the list
+    activate UI
+
+    UI --> UI : keepSelectedMap(selectedMap)
+    UI --> Editor : requests the coordinates X and Y for the industry
+    deactivate UI
+
+    Editor -> UI : types the requested coordinates (x, y)
+    activate UI
+
+    UI --> UI : keepData(selectedMap, x, y)
+    UI -> CTRL : getAllIndustryTypes()
+    activate CTRL
+
+        CTRL -> IND_ENUM : getAllIndustries()
+        activate IND_ENUM
+
+            IND_ENUM --> CTRL : industryTypeList
+        deactivate IND_ENUM
+
+    CTRL --> UI : industryTypeList
+    deactivate CTRL
+
+    UI --> Editor : requests to choose industry type from the list (Primary, Transforming, or Mixed)
+    deactivate UI
+
+    Editor -> UI : chooses industry type
+    activate UI
+
+    UI --> UI : keepIndustryType(industryType)
+    UI -> CTRL : getIndustriesByType(industryType)
+    activate CTRL
+
+        CTRL -> LIST_ENUM : getListOfIndustries(industryType)
+        activate LIST_ENUM
+
+            LIST_ENUM --> CTRL : listOfIndustriesByType
+        deactivate LIST_ENUM
+
+    CTRL --> UI : listOfIndustries
+    deactivate CTRL
+
+    UI --> Editor : requests to choose the industry from the list of industries of the chosen type
+    deactivate UI
+
+    Editor -> UI : chooses the industry to add
+    activate UI
+
+    UI --> Editor : shows the details of the chosen industry and requests confirmation to add the industry to the selected map
+    deactivate UI
+
+    Editor -> UI : confirms the creation of the industry
+    activate UI
+
+     UI -> CTRL : addIndustry(mapName, name, supply, demand, industryType, cargoList, x, y)
+     activate CTRL
+
+        CTRL -> CTRL: getMapRepository()
+
+            CTRL -> REPOS: getInstance()
+            activate REPOS
+
+            REPOS --> CTRL: repositories
+            deactivate REPOS
+
+                CTRL -> REPOS_SINGLETON: getMapRepository()
+                activate REPOS_SINGLETON
+
+                REPOS_SINGLETON --> CTRL: mapRepository
+                deactivate REPOS_SINGLETON
+
+        CTRL --> CTRL: mapRepository
+
+            CTRL -> MAP_DTO: getMapName()
+            activate MAP_DTO
+
+            MAP_DTO --> CTRL: mapName
+            deactivate MAP_DTO
+
+        CTRL -> CTRL: getSelectedMap(mapName, mapRepository)
+
+            CTRL -> MAP_REPO: getMapByName(mapName)
+            activate MAP_REPO
+
+            MAP_REPO --> CTRL: selectedMap
+            deactivate MAP_REPO
+
+        CTRL --> CTRL : selectedMap
+
+            CTRL --> INDUSTRY**: create(mapName, name, supply, demand, industryType, cargoList, x, y)
+            activate INDUSTRY
+
+            INDUSTRY --> CTRL : industry
+            deactivate INDUSTRY
+
+                CTRL -> MAP: createIndustry (industry)
+                activate MAP
+
+                MAP --> CTRL :
+                deactivate MAP
+
+                    CTRL -> MAP_REPO : save(selectedMap)
+                    activate MAP_REPO
+
+                    MAP_REPO --> CTRL :
+                    deactivate MAP_REPO
+
+     CTRL --> UI: true
+     deactivate CTRL
+
+     UI --> Editor: displays operation success
+     deactivate UI
+
+    deactivate Editor
+@enduml

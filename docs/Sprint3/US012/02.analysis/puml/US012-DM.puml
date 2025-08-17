@@ -1,0 +1,131 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+'title Domain Model
+
+class Player {
+    username
+    email
+    password
+    initialBudget
+    currentBudget
+}
+
+class Simulator {
+    status
+    grid
+}
+
+class Map {
+    name
+    size
+    grid
+}
+
+
+class Station {
+    name
+    type
+    positionX
+    positionY
+}
+
+class StationType {
+    center
+}
+
+class Building{
+    type
+    price
+}
+
+class Cargo {
+    type
+    quantity
+}
+
+class City {
+    name
+    numberHouseBlocks
+    houseBlocksType
+}
+
+class HouseBlock {
+    positionX
+    positionY
+}
+
+class Industry {
+    type
+}
+
+class MixedIndustry
+
+class Demand
+
+class Supply
+
+class Scenario {
+    name
+    year
+}
+
+class HistoricalRestriction {
+    portsEnabled / portsDisabled
+    startYear
+    endYear
+}
+
+class ExportDemand
+
+class ImportSupply
+
+class Element {
+    positionX
+    positionY
+}
+
+Player "1..*" -- "1" Scenario : > plays
+Player "1" -- "1" Simulator : > plays
+Scenario "1" -- "1" Simulator : < uses
+Scenario "1" -- "*" HistoricalRestriction : > defines
+Scenario "1" -- "*" Station : > contains
+Scenario "1" -- "*" Industry : > restricts
+Map "1" -- "1..*" City : > contains
+Map "1" -- "1..*" Industry : > contains
+Map "1" -- "1..*" Scenario : < uses
+City "1" -- "1..*" HouseBlock : > contains
+HistoricalRestriction "*" -- "*" Element : > affects
+HistoricalRestriction "*" -- "0..1" ImportSupply : > defines
+HistoricalRestriction "*" -- "0..1" ExportDemand : > defines
+Element <|-- Industry
+Element <|-- City
+Element "1" -- "1" Supply : > has
+Element "1" -- "1" Demand : > has
+Industry <|-- MixedIndustry
+MixedIndustry "1" -- "*" Cargo : > imports / exports
+MixedIndustry "1" -- "0..1" Supply : > has
+MixedIndustry "1" -- "0..1" Demand : > has
+MixedIndustry "1" -- "0..1" ImportSupply : > has
+MixedIndustry "1" -- "0..1" ExportDemand : > has
+Station "1" -- "*" Element : > serves
+Station "1" -- "1..*" Cargo : > receives / stores
+Station <|-- StationType
+Station "1" -- "1" Supply : > has
+Station "1" -- "1" Demand : > has
+Station "*" -- "*" Building : > has
+Building <|-- Station
+Supply <|-- ImportSupply
+Supply "1" -- "1..*" Cargo : > defines
+Demand "1" -- "1..*" Cargo : > defines
+Demand <|-- ExportDemand
+@enduml

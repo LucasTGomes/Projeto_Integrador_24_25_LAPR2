@@ -1,0 +1,162 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "Editor" as EDT
+participant ":AddCityUI" as UI
+participant ":AddCityController" as CTRL
+participant ":Repositories" as REPOS
+participant "repositories\n:Repositories" as REPOS_SINGLETON
+participant "mapRepository\n:MapRepository" as MAP_REPO
+participant "city\n:City" as CITY
+participant "map\n:Map" as MAP
+participant "addCityMapper\n:AddCityMapper" as MAPPER
+participant "listMap\n:List<Map>" as MAP_LIST
+participant "listMapDTO\n:List<MapDTO>" as MAP_LIST_DTO
+participant "mapDTO\n:MapDTO" as MAP_DTO
+
+
+activate EDT
+
+        EDT -> UI : asks to add a city
+        activate UI
+            UI --> CTRL** : create()
+
+            UI -> CTRL : getMapList()
+            activate CTRL
+
+                CTRL -> REPOS : getInstance()
+                activate REPOS
+                    REPOS --> CTRL: repositories
+                deactivate REPOS
+
+                CTRL -> REPOS_SINGLETON : getMapRepository()
+                activate REPOS_SINGLETON
+                    REPOS_SINGLETON --> CTRL: mapRepository
+                deactivate REPOS_SINGLETON
+
+                CTRL -> MAP_REPO : getMapList()
+                activate MAP_REPO
+                     MAP_REPO -> MAP_LIST** : create()
+                     MAP_REPO --> CTRL : mapList
+
+                deactivate MAP_REPO
+                CTRL -> MAPPER : toDTO(mapList)
+                activate MAPPER
+                   MAPPER -> MAP_LIST_DTO** : create()
+                   loop for each map on map list
+                        MAPPER -> MAP_LIST : getMap()
+                        activate MAP_LIST
+                        MAP_LIST --> MAPPER : map
+                        deactivate MAP_LIST
+
+                        MAPPER -> MAPPER : toDTO(map)
+                        activate MAPPER
+                        MAPPER -> MAP_DTO** : create (map)
+                        MAPPER --> MAPPER : mapDTO
+                        deactivate MAPPER
+
+                        MAPPER -> MAP_LIST_DTO : add(mapDTO)
+                        activate MAP_LIST_DTO
+                        end
+                        MAP_LIST_DTO --> MAPPER : mapListDTO
+                        deactivate MAP_LIST_DTO
+
+                   MAPPER --> CTRL : mapListDTO
+                   deactivate MAPPER
+
+                CTRL --> UI : mapListDTO
+            deactivate CTRL
+
+            UI --> EDT : shows a list of all maps and ask to select one
+        deactivate UI
+
+    EDT -> UI : selects one map
+    activate UI
+        UI --> UI : keepOption(selectedMapDTO)
+         alt House Blocks Type
+        UI --> EDT : asks to select on way to apply the house blocks(AUTO or MANUALLY)
+    deactivate UI
+
+    EDT -> UI : selects one option
+
+
+    activate UI
+    end
+        UI --> UI : keepOption(houseBlockOpt)
+
+        UI --> EDT : requests the city data (name, the number of house blocks and the XY position)
+
+
+        deactivate UI
+
+        EDT -> UI : types requested data
+        activate UI
+
+
+        UI --> UI : keepData(name, the number of\n house blocks and the XY position)
+
+        UI --> EDT : shows all data and requests confirmation
+    deactivate UI
+
+    EDT -> UI : confirms data
+    activate UI
+        UI -> CTRL : addCity(selectedMapDTO, name,\n numHouseBlock, xyPos, houseBlockOpt)
+        activate CTRL
+             CTRL -> CTRL: getMapRepository()
+                                    activate CTRL
+
+                                        CTRL -> REPOS: getInstance()
+                                        activate REPOS
+
+                                               REPOS --> CTRL: repositories
+
+                                        deactivate REPOS
+
+                                        CTRL -> REPOS_SINGLETON: getMapRepository()
+                                        activate REPOS_SINGLETON
+
+                                               REPOS_SINGLETON --> CTRL: mapRepository
+                                        deactivate REPOS_SINGLETON
+                                    CTRL --> CTRL: mapRepository
+
+                                    |||
+                                                                        deactivate CTRL
+                                    CTRL -> MAP_DTO: getMapName()
+                                    activate MAP_DTO
+                                    MAP_DTO --> CTRL: mapName
+                                    deactivate MAP_DTO
+
+                                                                        CTRL -> CTRL: getSelectedMap(mapName, mapRepository)
+                                                                                                                    activate CTRL
+                                                                                                                    CTRL -> MAP_REPO: getMapByName(mapName)
+                                                                                                                    activate MAP_REPO
+                                                                                                                    MAP_REPO --> CTRL: selectedMap
+                                                                                                                    deactivate MAP_REPO
+                                                                                                                    CTRL --> CTRL : selectedMap
+                                                                                                                    deactivate CTRL
+                CTRL --> CITY: create(name, numHouseBlock,\n xyPos, houseBlockOpt)
+                activate CITY
+                    CITY --> CTRL : city
+                    deactivate CITY
+                CTRL -> MAP: addCity (city)
+                activate MAP
+                    MAP --> CTRL :
+                deactivate MAP
+                CTRL -> MAP_REPO : save(selectedMap)
+                activate MAP_REPO
+                MAP_REPO --> CTRL :
+            deactivate MAP_REPO
+
+            CTRL --> UI: true
+            deactivate CTRL
+            UI --> EDT: displays operation success
+    deactivate UI
+
+deactivate EDT
+
+@enduml

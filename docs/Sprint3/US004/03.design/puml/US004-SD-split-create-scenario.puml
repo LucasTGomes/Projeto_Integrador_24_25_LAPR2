@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+hide footbox
+
+participant ":CreateScenarioController" as CTRL
+participant "map: Map" as MAP
+participant "scenario\n:Scenario" as SCN
+
+
+-> CTRL : createScenario(name, startYear, description, selectedMapName, fuelTypes, industries, availableLocomotives)
+                        activate CTRL
+
+                            CTRL -> MAP : createScenario(name, startYear, description, selectedMapName, fuelTypes, industries, availableLocomotives)
+                            activate MAP
+                                MAP --> SCN** : createScenario(name, startYear, description, selectedMapName, fuelTypes, industries, availableLocomotives)
+
+                                MAP -> MAP : addScenario(scenario)
+                                activate MAP
+                                    MAP -> MAP : validateScenario(scenario)
+                                    activate MAP
+                                        MAP --> MAP : true
+                                    deactivate MAP
+
+                                    MAP --> MAP : true
+                                deactivate MAP
+
+                                MAP --> CTRL : true
+                            deactivate MAP
+
+                        <-- CTRL  : true
+                        deactivate CTRL
+@enduml

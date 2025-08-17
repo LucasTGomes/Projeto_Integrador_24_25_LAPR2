@@ -1,0 +1,252 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+hide footbox
+
+actor "Player" as Player
+participant ":ListTrainsUI" as UI
+participant ":ListTrainsController" as CTRL
+participant "simulatorController:SimulatorController" as SML_CTRL
+participant ":TrainListMapper" as TRN_LIST_MPP
+participant ":TrainMapper" as TRN_MPP
+participant "simulator:Simulator" as SML
+participant "trainList:TrainList" as TRN_LIST
+participant "trainListsDto:List<TrainListDto>" as TRN_LISTS_DTO
+participant "trainListDto:TrainListDto" as TRN_LIST_DTO
+participant "trainDto:TrainDto" as TRN_DTO
+participant ":LocomotiveMapper" as LCM_MPP
+participant "locomotiveDto:LocomotiveDto" as LCM_DTO
+participant ":CargoListMapper" as CRG_MPP
+participant "carriagesDto:CargoListDto" as CRR_DTO
+participant "selectedTrainDto:TrainDto" as SLC_TRN_DTO
+
+activate Player
+
+    Player -> UI: asks to list all trains
+    activate UI
+
+        UI -> CTRL** : create(simulatorController)
+        UI -> CTRL : getSortedGroupedTrainLists()
+        activate CTRL
+
+            CTRL -> SML_CTRL : getCurrentSimulator()
+            activate SML_CTRL
+                SML_CTRL --> CTRL : simulator
+
+            deactivate SML_CTRL
+
+            CTRL -> SML : getTrainList()
+            activate SML
+
+                SML --> CTRL : trainList
+            deactivate SML
+
+            CTRL -> TRN_LIST : groupAndSortTrains()
+            activate TRN_LIST
+
+                TRN_LIST --> CTRL : sortedGroupedTrainLists
+            deactivate TRN_LIST
+
+            CTRL -> TRN_LIST_MPP : toDTO(sortedGroupedTrainLists)
+            activate TRN_LIST_MPP
+
+                TRN_LIST_MPP --> TRN_LISTS_DTO** : create()
+
+                loop for trainList in sortedGroupedTrainLists
+                    TRN_LIST_MPP -> TRN_MPP : toDTO(trainList)
+                    activate TRN_MPP
+
+                        TRN_MPP --> TRN_LIST_DTO** : create()
+
+                        loop for train in trainList
+                            TRN_MPP -> TRN_MPP : toDTO(train)
+                            activate TRN_MPP
+
+                                TRN_MPP --> TRN_DTO** : create(train)
+
+                                TRN_MPP --> TRN_MPP : trainDto
+                            deactivate TRN_MPP
+
+                            TRN_MPP -> TRN_LIST_DTO : add(trainDTO)
+                            activate TRN_LIST_DTO
+
+                                TRN_LIST_DTO --> TRN_MPP : true
+                            deactivate TRN_LIST_DTO
+                        end loop
+
+                        TRN_MPP --> TRN_LIST_MPP : trainListDto
+                    deactivate TRN_MPP
+
+                    TRN_LIST_MPP -> TRN_LISTS_DTO : add(trainListDto)
+                    activate TRN_LISTS_DTO
+
+                        TRN_LISTS_DTO --> TRN_LIST_MPP : true
+                    deactivate TRN_LISTS_DTO
+                end loop
+
+                TRN_LIST_MPP --> CTRL : trainListsDto
+            deactivate TRN_LIST_MPP
+
+            CTRL --> UI : trainListsDto
+        deactivate CTRL
+
+        loop for trainListDto in trainListsDto
+            UI -> CTRL : getGroupedListLocomotive(trainListDto)
+            activate CTRL
+
+                CTRL -> SML_CTRL : getCurrentSimulator()
+                activate SML_CTRL
+
+                    SML_CTRL --> CTRL : simulator
+                deactivate SML_CTRL
+
+                CTRL -> TRN_MPP : toModel(trainListDto, simulator)
+                activate TRN_MPP
+
+                    TRN_MPP --> TRN_LIST : create()
+
+                    loop for trainDto in trainListDto
+                        TRN_MPP -> TRN_DTO : getName()
+                        activate TRN_DTO
+
+                            TRN_DTO --> TRN_MPP : trainName
+                        deactivate
+
+                        TRN_MPP -> SML : getTrainByName(trainName)
+                        activate SML
+
+                            SML --> TRN_MPP : train
+                        deactivate SML
+
+                        TRN_MPP -> TRN_LIST : add(train)
+                        activate TRN_LIST
+
+                            TRN_LIST --> TRN_MPP : true
+                        deactivate TRN_LIST
+                    end loop
+
+                    TRN_MPP --> CTRL : trainList
+                deactivate TRN_MPP
+
+                CTRL -> TRN_LIST : getGroupedListLocomotive()
+                activate TRN_LIST
+
+                    TRN_LIST -> TRN_LIST : getLocomotivesOfTrains()
+                    activate TRN_LIST
+
+                        TRN_LIST --> TRN_LIST : locomotives
+                    deactivate TRN_LIST
+
+                    TRN_LIST --> CTRL : locomotive
+                deactivate TRN_LIST
+
+                CTRL -> LCM_MPP : toDTO(locomotive)
+                activate LCM_MPP
+
+                    LCM_MPP --> LCM_DTO** : create(locomotive)
+
+                    LCM_MPP --> CTRL : locomotiveDto
+                deactivate LCM_MPP
+
+                CTRL --> UI : locomotiveDto
+            deactivate CTRL
+
+            loop for trainDto in trainListDto
+                UI -> CTRL : getTrainName(trainDto)
+                activate CTRL
+
+                    CTRL -> TRN_MPP : getTrainName(trainDto)
+                    activate TRN_MPP
+
+                        TRN_MPP -> TRN_DTO : getName()
+                        activate TRN_DTO
+
+                            TRN_DTO --> TRN_MPP : trainName
+                        deactivate TRN_DTO
+
+                        TRN_MPP --> CTRL : trainName
+                    deactivate TRN_MPP
+
+                    CTRL --> UI : trainName
+                deactivate CTRL
+
+                UI -> CTRL : getTrainCarriages(trainDto)
+                activate CTRL
+
+                    CTRL -> TRN_MPP : getTrainCarriages(trainDto)
+                    activate TRN_MPP
+
+                        TRN_MPP -> TRN_DTO : getCarriages()
+                        activate TRN_DTO
+
+                            TRN_DTO --> TRN_MPP : trainCarriages
+                        deactivate TRN_DTO
+
+                        TRN_MPP --> CTRL : trainCarriages
+                    deactivate TRN_MPP
+
+                    CTRL -> CRG_MPP : toDTO(trainCarriages)
+                    activate CRG_MPP
+
+                        CRG_MPP --> CRR_DTO** : create()
+
+                        CRG_MPP --> CTRL : trainCarriagesDto
+                    deactivate CRG_MPP
+
+                    CTRL --> UI : trainCarriagesDto
+                deactivate CTRL
+
+            end loop
+
+        end loop
+
+        UI --> Player : displays trains locomotive and cargo,\n sorted by locomotive and name
+    deactivate UI
+
+    Player -> UI : selects train
+    activate UI
+
+        UI -> CTRL : keepSelectedTrain(selectedTrainDto)
+        activate CTRL
+
+            CTRL -> SML_CTRL : getCurrentSimulator()
+            activate SML_CTRL
+
+                SML_CTRL --> CTRL : simulator
+            deactivate SML_CTRL
+
+            CTRL -> TRN_MPP : toModel(selectedTrainDto, simulator)
+            activate TRN_MPP
+
+                TRN_MPP -> SLC_TRN_DTO : getName()
+                activate SLC_TRN_DTO
+
+                    SLC_TRN_DTO --> TRN_MPP : selectedTrainName
+                deactivate SLC_TRN_DTO
+
+                TRN_MPP -> SML : getTrainByName(selectedTrainName)
+                activate SML
+
+                    SML --> TRN_MPP : selectedTrain
+                deactivate SML
+
+                TRN_MPP --> CTRL : selectedTrain
+            deactivate TRN_MPP
+
+            CTRL -> SML_CTRL : keepSelectedTrain(selectedTrain)
+            activate SML_CTRL
+
+                SML_CTRL --> CTRL : true
+            deactivate SML_CTRL
+
+            CTRL --> UI : true
+        deactivate CTRL
+
+        UI --> Player: displays operation success
+    deactivate UI
+
+@enduml

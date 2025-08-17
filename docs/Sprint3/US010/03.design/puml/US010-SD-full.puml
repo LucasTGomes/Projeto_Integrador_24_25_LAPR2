@@ -1,0 +1,214 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+actor "Player" as Player
+participant ":AssignTrainRouteUI" as UI
+participant ":AssignTrainRouteController" as CTRL
+participant ":AssignTrainRouteMapper" as MAPPER
+participant ":SimulatorController" as SIM_CTRL
+participant "simulator:Simulator" as SIM
+participant "train:Train" as TRN
+participant "TrainMapper" as TRAIN_MAPPER
+participant ":StationMapper" as STT_MPP
+participant "ListStationDTO\n:List<StationDTO>" as STT_LIST_DTO
+participant "stationDto\n:StationDto" as STT_DTO
+participant ":CargoModeEnum" as MODE_ENUM
+participant "RouteDTO" as ROUTE_DTO
+participant "RouteMapper" as ROUTE_MAPPER
+participant "ListStation\n:List<Station>" as MAP_LIST
+
+
+activate Player
+
+    Player -> UI : asks to assign the selected train to a route
+    activate UI
+     UI -> CTRL : getTrains()
+        activate CTRL
+
+            CTRL -> SIM_CTRL : getCurrentSimulator()
+            activate SIM_CTRL
+                SIM_CTRL --> CTRL : simulator
+            deactivate SIM_CTRL
+
+            CTRL -> SIM : getTrainList()
+            activate SIM
+                SIM --> CTRL : trainList
+            deactivate SIM
+
+            CTRL -> TRAIN_MAPPER : toDTO(trainList)
+            activate TRAIN_MAPPER
+                TRAIN_MAPPER --> CTRL : trainDtoList
+            deactivate TRAIN_MAPPER
+
+        CTRL --> UI : trainDtoList
+        deactivate CTRL
+
+        UI --> Player : shows list of available trains and asks to select one
+        deactivate UI
+
+        Player -> UI : selects a train
+        activate UI
+
+            UI -> UI : keepSelectedTrain(train)
+
+
+        UI --> CTRL** : create(simulatorController)
+
+                UI -> CTRL : getStations()
+                activate CTRL
+
+                    CTRL --> SIM_CTRL : getCurrentSimulator()
+                    activate SIM_CTRL
+
+                        SIM_CTRL --> CTRL : simulator
+                    deactivate SIM_CTRL
+
+                    CTRL -> SIM : getStations()
+                    activate SIM
+
+                        SIM --> CTRL : stations
+                    deactivate SIM
+
+                    CTRL -> STT_MPP : toDTO(stations)
+                    activate STT_MPP
+
+                        STT_MPP --> STT_LIST_DTO** : create()
+
+                        loop for station in stations
+                            STT_MPP -> STT_MPP : toDTO(station)
+                            activate STT_MPP
+
+                                STT_MPP --> STT_DTO** : create(station)
+
+                                STT_MPP --> STT_MPP : stationDto
+                            deactivate STT_MPP
+
+                            STT_MPP -> STT_LIST_DTO : add(stationDto)
+                            activate STT_LIST_DTO
+
+                                STT_LIST_DTO --> STT_MPP : true
+                            deactivate STT_LIST_DTO
+                        end loop
+
+                        STT_MPP --> CTRL : stationsDto
+                    deactivate STT_MPP
+
+                    CTRL --> UI : stationsDto
+                deactivate CTRL
+
+    loop until the player doesn't want to add another station to the route
+
+    UI --> Player : shows list of valid stations and requests to select the beginning station for the route
+    deactivate UI
+
+    Player -> UI : selects a station
+    activate UI
+
+        UI --> UI : keepStation(station)
+
+    UI --> Player : shows the details of the chosen station including their respective lists of cargo available at the station and asks the player to select the cargo
+    deactivate UI
+
+    Player -> UI : chooses the cargo to be picked up
+    activate UI
+
+     UI -> CTRL : getAllCargoModes()
+     activate CTRL
+
+        CTRL -> MODE_ENUM : getAllCargoModes()
+        activate MODE_ENUM
+
+        MODE_ENUM --> CTRL : cargoModesList
+        deactivate MODE_ENUM
+
+        CTRL --> UI : cargoModesList
+        deactivate CTRL
+
+    UI --> Player : shows a list of cargo modes available (Full, Half and or Available) and asks to select one
+    deactivate UI
+
+    Player -> UI : selects the cargo mode
+    activate UI
+
+    UI --> Player : asks if the player would like to add another station to the route
+    deactivate UI
+
+    alt
+    Player -> UI : chooses to add another station to the route
+    activate UI
+
+    UI --> Player : shows a list of the stations available except the station already chosen
+    deactivate UI
+
+    Player -> UI : chooses another station from the list to add to the rote
+    activate UI
+
+    end alt
+
+    end
+
+    UI -> CTRL : assignTrainToRoute(train, stations)
+    activate CTRL
+
+        CTRL -> SIM : createRoute(stations)
+        activate SIM
+
+        alt routeExists(stations) == true
+
+        SIM -> SIM : getRoute(stations)
+        SIM --> SIM : route
+
+        else routeExists(stations) == false
+
+        SIM -> SIM : getBestRoutePath(stations)
+        loop for each station except last
+
+        SIM -> SIM : getBestPath(station, nextStation)
+        SIM --> SIM : partialPath
+
+        end loop
+
+        SIM --> SIM : path
+
+        SIM --> CTRL : path
+        deactivate SIM
+
+            CTRL -> ROUTE_DTO : create(stationDTOList, path)
+            activate ROUTE_DTO
+
+            ROUTE_DTO --> CTRL : routeDTO
+            deactivate ROUTE_DTO
+
+                CTRL -> ROUTE_MAPPER : toDomain(routeDTO)
+                activate ROUTE_MAPPER
+
+                ROUTE_MAPPER --> CTRL : route
+                deactivate ROUTE_MAPPER
+
+        CTRL -> SIM : addRoute(route)
+        activate SIM
+
+        SIM --> CTRL : true
+        deactivate SIM
+
+        end alt
+
+        SIM --> CTRL : route
+        deactivate SIM
+
+            CTRL -> TRN : assignRoute(route)
+            activate TRN
+
+            TRN --> CTRL : true
+            deactivate TRN
+
+        CTRL --> UI : true
+        deactivate CTRL
+
+
+        UI --> Player : displays operation success
+    deactivate UI
+
+@enduml

@@ -1,0 +1,140 @@
+/* Container principal */
+#upgradeStationContainer {
+    -fx-padding: 25px;
+    -fx-spacing: 10px;
+    -fx-background-color: linear-gradient(to bottom, #ffffff, #f1f5f9);
+    -fx-border-color: #b0bec5;
+    -fx-border-width: 2px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 10, 0.3, 2, 2);
+    -fx-alignment: center;
+    -fx-pref-width: 350px;
+    -fx-pref-height: 300px;
+    -fx-max-width: 400px;
+    -fx-max-height: 500px;
+}
+
+/* Título */
+.title-label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1a202c;
+    -fx-padding: 0 0 15px 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0, 0, 1);
+}
+
+/* Labels de estado */
+.status-label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-padding: 8px 0;
+    -fx-text-fill: #2d3748;
+}
+
+/* ComboBoxes */
+.combo-box {
+    -fx-pref-height: 38px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #b0bec5;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+}
+
+.combo-box .list-cell {
+    -fx-padding: 6px 12px;
+    -fx-text-fill: #2d3748;
+    -fx-background-color: #ffffff;
+}
+
+.combo-box .list-cell:hover {
+    -fx-background-color: #edf2f7;
+}
+
+.combo-box .arrow-button {
+    -fx-background-color: linear-gradient(to bottom, #e2e8f0, #cbd5e0);
+    -fx-border-color: transparent;
+    -fx-border-radius: 0 6px 6px 0;
+    -fx-background-radius: 0 6px 6px 0;
+}
+
+.combo-box .arrow {
+    -fx-background-color: #4a5568;
+}
+
+/* Botões genéricos */
+.button {
+    -fx-pref-height: 42px;
+    -fx-pref-width: 130px;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0, 0, 1);
+}
+
+/* Botão Confirmar */
+#confirmUpgradeButton {
+    -fx-background-color: #b22222;
+    -fx-text-fill: #ffffff;
+    -fx-border-color: #c53030;
+    -fx-border-width: 1px;
+}
+
+#confirmUpgradeButton:hover {
+    -fx-background-color: #981313;
+    -fx-effect: dropshadow(gaussian, rgba(229, 62, 62, 0.3), 8, 0, 0, 2);
+}
+
+#confirmUpgradeButton:pressed {
+    -fx-background-color: #981313;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 5, 0, 0, 1);
+}
+
+/* Botão Cancelar */
+#cancelButton {
+    -fx-background-color: linear-gradient(to bottom, #718096, #4a5568);
+    -fx-text-fill: #ffffff;
+    -fx-border-color: #4a5568;
+    -fx-border-width: 1px;
+}
+
+#cancelButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #a0aec0, #718096);
+    -fx-effect: dropshadow(gaussian, rgba(113, 128, 150, 0.3), 8, 0, 0, 2);
+}
+
+#cancelButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #4a5568, #2d3748);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 5, 0, 0, 1);
+}
+
+/* Orçamento (variações por classe) */
+#budgetLabel.sufficient {
+    -fx-text-fill: #38a169;
+}
+
+#budgetLabel.insufficient {
+    -fx-text-fill: #e53e3e;
+}
+
+/* Mensagem de erro */
+.error-label, .error-message {
+    -fx-text-fill: #e53e3e;
+    -fx-font-size: 12px;
+    -fx-padding: 5px 0;
+}
+
+/* Container de botões */
+.button-container {
+    -fx-spacing: 20px;
+    -fx-padding: 15px 0 0 0;
+    -fx-alignment: center;
+}

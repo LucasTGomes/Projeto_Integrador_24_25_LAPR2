@@ -1,0 +1,71 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+'title Domain Model
+
+class Player {
+    username
+    email
+    password
+}
+
+class Train {
+    name
+}
+
+class ElectricTrain
+
+class Route {
+    number
+}
+
+class Path
+
+class ElectrifiedPath
+
+class Station {
+    name
+    type
+    cost
+    positionX
+    positionY
+}
+
+class RailwayLine {
+    length
+    cost
+    lineType
+}
+
+class ElectrifiedLine
+
+Player "1" -- "*" Train : > owns
+Player "1" -- "*" Route : > defines
+Player "1" -- "*" Station : > builds
+Player "1" -- "1..*" Station : > selects
+Player "1" -- "*" RailwayLine : > builds
+Train <|-- ElectricTrain
+Train "*" -- "1" Route : > assigned to
+Train "*" -- "1" Path : > follows
+Train "*" -- "1" Station : > stops at
+Train "*" -- "1" RailwayLine : > moves through
+ElectricTrain "*" -- "1" ElectrifiedPath : > follows
+ElectricTrain "*" -- "1" ElectrifiedLine : > moves through
+Route "1" -- "*" Path : < satisfies
+Route "*" -- "2..*" Station : > contains
+Path <|-- ElectrifiedPath
+Path "*" -- "1..*" RailwayLine : > contains
+ElectrifiedPath "*" -- "1..*" ElectrifiedLine : > contains
+RailwayLine "1" -- "2" Station : > connected to
+RailwayLine <|-- ElectrifiedLine
+
+@enduml

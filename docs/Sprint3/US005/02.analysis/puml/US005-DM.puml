@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+'title Domain Model
+
+class Player {
+    username
+    email
+    password
+}
+
+class Simulator {
+    name
+    year
+    status
+    grid
+    initialBudget
+    currentBudget
+}
+
+class Station {
+    name
+    type
+    price
+    positionX
+    positionY
+}
+
+class StationTypeEnum
+
+class StationCenterEnum
+
+Player "1" -- "1" Simulator : > plays
+Player "1" -- "*" Station: >  builds
+Simulator "1" -- "*" Station: > keeps
+Station <|-- StationTypeEnum
+Station <|-- StationCenterEnum
+
+@enduml

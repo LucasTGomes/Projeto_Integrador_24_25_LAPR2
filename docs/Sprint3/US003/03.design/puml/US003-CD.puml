@@ -1,0 +1,57 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+
+
+
+  class AddCityUI {
+    +getMapList(): List<MapDTO>
+    +addCity(selectedMapDTO, name, numHouseBlocks, xyPos, houseBlockOpt): boolean
+  }
+
+
+  class AddCityController {
+    +getMapList(): List<MapDTO>
+    +addCity(selectedMapDTO, name, numHouseBlocks, xyPos, houseBlockOpt): boolean
+    -getMapRepository(): MapRepository
+        +getSelectedMap(selectedMapDTO, mapRepository): Map
+
+  }
+  class Repositories {
+    +getInstance(): Repositories
+  }
+
+  class RepositoriesSingleton {
+    +getMapRepository(): MapRepository
+  }
+
+  class MapRepository {
+    +getMapByName(mapName) : Map
+    +save(selectedMap) : void
+  }
+
+  class City {
+    +create(name, numHouseBlocks, xyPos, houseBlockOpt): City
+  }
+
+  class Map{
+    +City
+  }
+
+  class AddCityMapper {
+    +toDTO(mapList: List<Map>): List<MapDTO>
+  }
+  class MapDTO {
+    +create(map): MapDTO
+  }
+
+AddCityUI --> AddCityController
+AddCityController ..> Repositories : getInstance()
+AddCityController ..> RepositoriesSingleton : getMapRepository()
+AddCityController ..> MapRepository
+AddCityController --> City : create()
+AddCityController --> Map : stores City
+AddCityController --> AddCityMapper : toDTO(mapList)
+AddCityMapper --> MapDTO : create(map)
+AddCityController ..> MapDTO : getMapName()
+@enduml

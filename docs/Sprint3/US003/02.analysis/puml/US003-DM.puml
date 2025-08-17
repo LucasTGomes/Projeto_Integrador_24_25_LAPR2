@@ -1,0 +1,49 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+'title Domain Model
+class Editor {
+    username
+    email
+    password
+}
+
+class Map {
+    name
+    sizex
+    sizey
+    grid
+}
+
+class Element {
+    positionX
+    positionY
+}
+
+class City {
+    name
+    numberHouseBlocks
+    houseBlocksType
+}
+
+class HouseBlock {
+     positionX
+     positionY
+}
+
+Editor "1" -- "   1  " Map : > selects
+Editor "1  " -- "1..*" City : > adds
+Element <|-- City
+City "1  " -- "1..*" HouseBlock : > contains
+Map "1" -- "1..*" City : > contains
+
+@enduml

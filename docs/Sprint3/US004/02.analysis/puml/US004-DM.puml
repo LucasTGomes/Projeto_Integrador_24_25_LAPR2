@@ -1,0 +1,85 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+class Editor {
+   username
+   email
+   password
+}
+
+class Map {
+    name
+    size
+    grid
+}
+
+class Scenario {
+    name
+    startYear
+}
+
+class HistoricalRestriction {
+    arePortsEnabled
+    startYear
+    endYear
+}
+
+class Element {
+    positionX
+    positionY
+}
+
+class Industry {
+    type
+}
+
+class City {
+    name
+    numberHouseBlocks
+    houseBlocksType
+}
+
+class Station {
+    name
+    type
+    positionX
+    positionY
+}
+
+class StationType {
+    center
+}
+
+class Locomotive {
+    name
+    type
+    price
+    power
+    acceleration
+    topSpeed
+    startYear
+    fuelCost
+    maintenanceCost
+}
+
+Editor "1" --- "1" Map :> selects
+Editor "1" --- "*" Scenario :> creates
+Map "1" -- "1..*" Scenario : < uses
+Scenario "1" -- "*" Locomotive : > restricts
+Scenario "1" -- "*" HistoricalRestriction : > defines
+Scenario "1" -- "*" Industry : > restricts
+HistoricalRestriction "*" -- "*" Element : > affects
+Element <|-- Industry
+Element <|-- City
+Industry <|-- MixedIndustry
+Station "1" -- "*" Element : > serves
+Station <|-- StationType
+
+@enduml

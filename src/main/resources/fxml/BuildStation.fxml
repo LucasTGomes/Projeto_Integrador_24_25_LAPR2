@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/23.0.1"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ipp.isep.dei.Sprint3.ui.gui.menu.BuildStationUI"
+      fx:id="buildStationContainer"
+      stylesheets="@/styles/BuildStation.css"
+      prefHeight="400.0" prefWidth="600.0"
+      alignment="CENTER" spacing="10"
+      layoutX="430"
+      layoutY="300">
+
+    <Label text="Build New Station"
+           styleClass="title-label"/>
+
+    <VBox spacing="10" styleClass="form-container">
+        <Label text="X Coordinate:"/>
+        <TextField fx:id="xField"
+                   promptText="X Coordinate (0-?)"
+                   prefWidth="300.0"
+                   styleClass="text-field"/>
+
+        <Label text="Y Coordinate:"/>
+        <TextField fx:id="yField"
+                   promptText="Y Coordinate (0-?)"
+                   prefWidth="300.0"
+                   styleClass="text-field"/>
+
+        <Label text="Station Type:"/>
+        <ComboBox fx:id="typeCombo"
+                  promptText="Select Station Type"
+                  prefWidth="300.0"
+                  styleClass="combo-box"/>
+
+        <Label text="Station Center:"/>
+        <ComboBox fx:id="centerCombo"
+                  disable="true"
+                  promptText="Select Center (for Station type)"
+                  prefWidth="300.0"
+                  styleClass="combo-box"/>
+    </VBox>
+
+    <Label fx:id="nameLabel"
+           text="Station Name: (Enter valid coordinates)"
+           wrapText="true"
+           prefWidth="300.0"
+           styleClass="status-label"/>
+
+    <Label fx:id="budgetLabel"
+           text="Budget Check: (Select a station type)"
+           wrapText="true"
+           prefWidth="300.0"
+           styleClass="status-label"/>
+
+    <Label fx:id="errorMessage"
+           text=""
+           textFill="red"
+           wrapText="true"
+           prefWidth="300.0"
+           styleClass="error-label"/>
+
+    <HBox spacing="20" alignment="CENTER">
+        <Button fx:id="confirmBuildButton"
+                text="Build Station"
+                onAction="#handleConfirmBuild"
+                styleClass="button"/>
+        <Button fx:id="cancelButton"
+                text="Cancel"
+                onAction="#returnToMainView"
+                styleClass="cancel-button"/>
+    </HBox>
+</VBox>

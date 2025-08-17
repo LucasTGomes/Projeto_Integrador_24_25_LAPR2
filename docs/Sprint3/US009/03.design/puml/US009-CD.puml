@@ -1,0 +1,72 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+class BuyLocomotiveUI {
+
+}
+
+class BuyLocomotiveController {
+    +BuyLocomotiveController()
+    +getAvailableLocomotives()
+    +buyLocomotive(locomotiveName, trainName)
+    +keepCurrentSimulator
+}
+
+class SimulatorController {
+    +getCurrentSimulator()
+}
+
+class Simulator {
+    +buyLocomotive(locomotive, trainName)
+    -addTrain(train)
+    -deductBalance(cost)
+    -validateTrain(train)
+}
+
+class Scenario {
+    +getAvailableLocomotives()
+    +getLocomotiveByName(locomotiveName)
+}
+
+class Train {
+    +Train(locomotive, trainName)
+}
+
+enum Locomotive {
+    +getCost()
+}
+
+class LocomotiveMapper{
+    +toModel(locomotiveDTO)
+}
+
+class LocomotiveDTO{
+    -locomotiveName
+    -trainName
+    +getLocomotiveName()
+    +getTrainName()
+}
+
+BuyLocomotiveUI -> "1" BuyLocomotiveController: controller
+BuyLocomotiveController ..> SimulatorController
+BuyLocomotiveController ..> Scenario
+BuyLocomotiveController ..> Simulator
+BuyLocomotiveController ..> LocomotiveMapper
+LocomotiveMapper ..> LocomotiveDTO
+LocomotiveMapper ..> Simulator
+LocomotiveMapper -> "*" Train
+Simulator ..> Locomotive
+
+SimulatorController --> "1" Simulator : simulator
+Simulator --> "1" Scenario : scenario
+Simulator --> "*" Train : ownedTrains
+
+@enduml

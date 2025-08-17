@@ -1,0 +1,101 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+skinparam classAttributeIconSize 0
+
+class ListTrainsUI
+
+class ListTrainsController {
+    +getSortedGroupedTrainLists()
+    +getGroupedListLocomotive(trainListDto)
+    +getTrainName(trainDto)
+    +getTrainCarriages(trainDto)
+    +keepSelectedTrain(selectedTrainDto)
+}
+
+class SimulatorController {
+    +getCurrentSimulator()
+    +keepSelectedTrain(selectedTrain)
+}
+
+class Simulator {
+    +getTrainList()
+    +getTrainByName()
+}
+
+class TrainList {
+    +groupAndSortTrains()
+    +getGroupedListLocomotive()
+    +getLocomotivesOfTrains()
+    +add(train)
+}
+
+class TrainListMapper {
+    +toDTO(trainLists)
+}
+
+class TrainListDto {
+    +add(trainDto)
+}
+
+class TrainMapper {
+    +toDTO(trainList)
+    +toDTO(train)
+    +toModel(trainListDto, simulator)
+    +getTrainName(trainDto)
+    +getTrainCarriages(trainDto)
+}
+
+class TrainDto {
+    +getName()
+    +getCarriages()
+}
+
+class LocomotiveMapper {
+    +toDTO(locomotive)
+}
+
+class LocomotiveDto
+
+class Train {
+    +getName()
+    +getCarriages()
+}
+
+class CargoListMapper {
+    +toDTO(cargoList)
+}
+
+class CargoListDto
+
+class Locomotive
+
+class CargoList
+
+ListTrainsUI -> "1" ListTrainsController : controller
+ListTrainsController ..> SimulatorController
+ListTrainsController ..> Simulator
+ListTrainsController ..> TrainList
+ListTrainsController ..> TrainListMapper
+ListTrainsController ..> TrainMapper
+ListTrainsController ..> LocomotiveMapper
+ListTrainsController ..> Train
+ListTrainsController ..> CargoListMapper
+SimulatorController --> "1" Simulator : simulator
+TrainListMapper ..> TrainListDto
+TrainListMapper ..> TrainMapper
+TrainMapper ..> TrainDto
+LocomotiveMapper ..> LocomotiveDto
+Simulator --> "1..*" Train : trains
+Train --> "1" Locomotive
+Train --> "1" CargoList
+CargoListMapper ..> CargoListDto
+
+@enduml

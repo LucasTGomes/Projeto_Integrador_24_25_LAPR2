@@ -1,0 +1,120 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+'skinparam shadowing false
+
+skinparam rectangle{
+    BorderColor white
+}
+
+skinparam note{
+    FontColor black
+    BorderColor Black
+}
+
+skinparam usecases{
+
+}
+
+skinparam linetype polyline
+skinparam defaultTextAlignment center
+
+'title Use Case Diagram Example
+
+left to right direction
+
+rectangle {
+
+rectangle "System Actors" as actors {
+    actor "Player" as PL
+    actor "Editor" as EDT
+    actor "Product Owner" as PDT
+}
+
+note left of EDT
+    a person who can create maps and scenarios that can be
+    provided in a bundle with the game or sold separately
+end note
+
+note left of PL
+   a person who wants to play a game; in advanced versions, a
+   scenario can be played by multiple players simultaneously.
+end note
+
+note left of PDT
+    the person representing the organization that intends
+    to develop the game
+end note
+
+
+
+rectangle "Use Cases" as usecases{
+    usecase "UC04 - Create a Scenario for a Selected Map" as UC4
+    usecase "UC03 - Add a City on a Selected Map" as UC3
+    usecase "UC02 - Add an Industry on a Selected Map" as UC2
+    usecase "UC01 - Create a Map" as UC1
+    usecase "UC11 - List all Trains" as UC11
+    usecase "UC10 - Assign a Selected Train to a Route" as UC10
+    usecase "UC09 - Buy a Locomotive" as UC9
+    usecase "UC08 - Build a Railway Line between two Stations" as UC8
+    usecase "UC07 - See all the Details from a Selected Station" as UC7
+    usecase "UC06 - Upgrade a Selected Station with a Building" as UC6
+    usecase "UC05 - Build a Station" as UC5
+    usecase "UC12 - Create a Simulator that Generates Cargoes at Current Stations" as UC12
+    usecase "UC13 - Verify Train Route Compatibility" as UC13
+    usecase "UC14 - Find Maintenance Route" as UC14
+    usecase "UC15 - Analyze Station Annual Profit Statistics" as UC15
+    usecase "UC16 - Compare Passenger Arrivals via Boxplot" as UC16
+    usecase "UC17 - Analyze Cargo Distribution by Station (Histogram)" as UC17
+    usecase "UC18 - Visualize Train, Passenger, and Mail Distribution via Pie Charts" as UC18
+    usecase "UC19 - Save a Map" as UC19
+    usecase "UC20 - Load a Map" as UC20
+    usecase "UC21 - Save a Scenario" as UC21
+    usecase "UC22 - Load a Scenario" as UC22
+    usecase "UC23 - Save a Simulation" as UC23
+    usecase "UC24 - Load a Simulation" as UC24
+    usecase "UC25 - Show Year Financial Results" as UC25
+    usecase "UC26 - Calculate the Efficiency of the Algorithms" as UC26
+    usecase "UC27 - Find Shortest Route" as UC27
+    usecase "UC28 - Calculate the Efficiency of the Algorithms" as UC28
+    usecase "UC29 - Run Test for variable-sized inputs" as UC29
+    usecase "UC30 - Best-Fitting Curve" as UC30
+    usecase "UC31 - Perform a Statistical Analysis of Revenue" as UC31
+
+    EDT ----> UC1
+    EDT ----> UC2
+    EDT ----> UC3
+    EDT ----> UC4
+    EDT ----> UC19
+    EDT ----> UC20
+    EDT ----> UC21
+    EDT ----> UC22
+    PL ----> UC5
+    PL ----> UC6
+    PL ----> UC7
+    PL ----> UC8
+    PL ----> UC9
+    PL ----> UC10
+    PL ----> UC11
+    PL ----> UC12
+    PL ----> UC13
+    PL ----> UC14
+    PL ----> UC15
+    PL ----> UC16
+    PL ----> UC17
+    PL ----> UC18
+    PL ----> UC23
+    PL ----> UC24
+    PL ----> UC25
+    PL ----> UC27
+    PL ----> UC31
+    PDT ----> UC26
+    PDT ----> UC28
+    PDT ----> UC29
+    PDT ----> UC30
+
+}
+
+}
+
+@enduml

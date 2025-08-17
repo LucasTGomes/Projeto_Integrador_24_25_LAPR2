@@ -1,0 +1,218 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+'skinparam linetype ortho
+'left to right direction
+skinparam classAttributeIconSize 0
+hide circle
+hide methods
+
+'title Domain Model
+
+class Editor {
+    username
+    email
+    password
+}
+
+class Player {
+    username
+    email
+    password
+}
+
+class Map {
+    name
+    sizeX
+    sizeY
+    grid
+    scale
+}
+
+class Scenario {
+    name
+    startYear
+}
+
+class Simulator {
+    name
+    year
+    status
+    grid
+    initialBudget
+    currentBudget
+}
+
+class HistoricalRestriction {
+    arePortsEnabled
+    startYear
+    endYear
+}
+
+class Element {
+    positionX
+    positionY
+}
+
+class Industry {
+    type
+}
+
+class MixedIndustry
+
+class City {
+    name
+    numberHouseBlocks
+    houseBlocksType
+}
+
+class HouseBlock {
+    positionX
+    positionY
+}
+
+class Train {
+    name
+}
+
+class ElectricTrain
+
+class Locomotive {
+    name
+    fuelType
+    price
+    power
+    acceleration
+    topSpeed
+    startYear
+    fuelCost
+    maintenanceCost
+}
+
+class ElectricLocomotive
+
+enum LocomotiveEnum
+
+class Carriage
+
+class Route {
+    number
+}
+
+class Path
+
+class ElectrifiedPath
+
+class Station {
+    name
+    type
+    price
+    positionX
+    positionY
+}
+
+enum StationTypeEnum
+
+enum StationCenter
+
+class RailwayLine {
+    length
+    cost
+    lineType
+}
+
+class ElectrifiedLine
+
+class Cargo {
+    type
+    quantity
+}
+
+class Supply
+
+class ImportSupply
+
+class Demand
+
+class ExportDemand
+
+class Building{
+    type
+    price
+}
+
+Editor "1" -- "*" Map : > creates
+Editor "1" -- "1" Map : > selects
+Editor "1" -- "*" Scenario : > creates
+Editor "1" -- "1" Scenario : > selects
+Editor "1" -- "*" City : > adds
+Editor "1" -- "1..*" Industry : > adds
+Player "1..*" -- "1" Scenario : > plays
+Player "1" -- "1" Simulator : > plays
+Player "1" -- "*" Train : > owns
+Player "1" -- "*" Locomotive : > buys
+Player "1" -- "*" Route : > defines
+Player "1" -- "*" Station : > builds
+Player "1" -- "1..*" Station : > selects
+Player "1" -- "*" RailwayLine : > builds
+Map "1" -- "1..*" City : > contains
+Map "1" -- "1..*" Industry : > contains
+Map "1" -- "1..*" Scenario : < uses
+Scenario "1" -- "1" Simulator : < uses
+Scenario "1" -- "*" Locomotive : > restricts
+Scenario "1" -- "*" HistoricalRestriction : > defines
+Scenario "1" -- "*" Industry : > restricts
+Simulator "1" -- "*" Train : > keeps
+Simulator "1" -- "*" Station : > keeps
+Simulator "1" -- "*" RailwayLine : > keeps
+HistoricalRestriction "*" -- "*" Element : > affects
+HistoricalRestriction "*" -- "0..1" ImportSupply : > defines
+HistoricalRestriction "*" -- "0..1" ExportDemand : > defines
+Element <|-- Industry
+Element <|-- City
+Element "1" -- "1" Supply : > has
+Element "1" -- "1" Demand : > has
+Industry <|-- MixedIndustry
+MixedIndustry "1" -- "*" Cargo : > imports / exports
+MixedIndustry "1" -- "0..1" Supply : > has
+MixedIndustry "1" -- "0..1" Demand : > has
+MixedIndustry "1" -- "0..1" ImportSupply : > has
+MixedIndustry "1" -- "0..1" ExportDemand : > has
+City "1" -- "1..*" HouseBlock : > contains
+Train <|-- ElectricTrain
+Train "1" -- "1" Locomotive : > contains
+Train "1" -- "*" Carriage : > contains
+Train "*" -- "1" Route : > assigned to
+Train "*" -- "1" Path : > follows
+Train "*" -- "1" Station : > stops at
+Train "*" -- "1" RailwayLine : > moves through
+Train "*" -- "*" Cargo : > transports
+ElectricTrain "1" -- "1" ElectricLocomotive : > contains
+ElectricTrain "*" -- "1" ElectrifiedPath : > follows
+ElectricTrain "*" -- "1" ElectrifiedLine : > moves through
+Locomotive <|-- ElectricLocomotive
+Locomotive <|-- LocomotiveEnum
+ElectricLocomotive "*" -- "1" ElectrifiedLine : > requires
+Carriage "1" -- "1" Cargo : > has
+Route "1" -- "*" Path : < satisfies
+Route "*" -- "2..*" Station : > contains
+Path <|-- ElectrifiedPath
+Path "*" -- "1..*" RailwayLine : > contains
+ElectrifiedPath "*" -- "1..*" ElectrifiedLine : > contains
+Station "1" -- "*" Element : > serves
+Station "1" -- "1..*" Cargo : > receives / stores
+Station <|-- StationTypeEnum
+Station <|-- StationCenterEnum
+Station "1" -- "1" Supply : > has
+Station "1" -- "1" Demand : > has
+Station "*" -- "*" Building : > has
+Building <|-- Station
+RailwayLine "1" -- "2" Station : > connected to
+RailwayLine <|-- ElectrifiedLine
+Supply "1" -- "1..*" Cargo : > defines
+Supply <|-- ImportSupply
+Demand "1" -- "1..*" Cargo : > defines
+Demand <|-- ExportDemand
+
+@enduml

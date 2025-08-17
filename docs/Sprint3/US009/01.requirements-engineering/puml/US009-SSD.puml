@@ -1,0 +1,35 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+actor "Player" as Player
+participant ":System" as System
+
+activate Player
+
+    Player -> System : asks for list of available locomotives
+        activate System
+
+            System --> Player : shows locomotive list
+        deactivate System
+
+    Player -> System : selects desired locomotive
+        activate System
+
+            System --> Player : shows locomotive information
+        deactivate System
+
+    Player -> System : asks to buy the locomotive
+        activate System
+
+            System --> Player : asks for confirmation
+        deactivate System
+
+    Player -> System : confirms the command
+        activate System
+
+            System --> Player : concludes transaction and displays operation success
+        deactivate System
+
+@enduml

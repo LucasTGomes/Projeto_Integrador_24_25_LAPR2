@@ -1,0 +1,94 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class UpgradeStationUI {
+}
+
+' Controller da UI
+class UpgradeStationController {
+    +getStations(): List<StationDto>
+    +getAvailableBuildingsToAdd(): List<BuildingDto>
+    +addBuildingToSelectedStation(selectedBuildingType: String): boolean
+}
+
+class SimulatorController {
+    +getCurrentSimulator(): Simulator
+}
+
+class StationMapper {
+    +toDTO(station: Station): StationDto
+    +toDTO(List<Station>): List<StationDto>
+    +toModel(dto: StationDto, simulator: Simulator): Station
+}
+
+class BuildingMapper {
+    +toDTO(building: Building): BuildingDto
+    +toDTO(List<Building>): List<BuildingDto>
+}
+
+class StationDto {
+    +getName(): String
+}
+
+class BuildingDto {
+    +getName(): String
+    +getType(): String
+    +getAvailableFromYear(): int
+    +getCost(): double
+}
+
+class Simulator {
+    +getStations(): List<Station>
+    +getStationByName(name: String): Station
+    +getCurrentYear(): int
+    +deductBalance(amount: double): boolean
+}
+
+class Scenario {
+    +getCurrentYear(): int
+}
+
+class Station {
+    +getExistingBuildings(): List<String>
+    +addBuilding(building: Building): boolean
+    +getName(): String
+}
+
+class Building {
+    +getName(): String
+    +getType(): BuildingTypeEnum
+    +getAvailableFromYear(): int
+}
+
+enum BuildingTypeEnum {
+    +BuildingTypeEnum()
+    +getAllBuildingTypes(): List<BuildingTypeEnum>
+}
+
+UpgradeStationUI --> UpgradeStationController : controller
+
+UpgradeStationController ..> SimulatorController
+UpgradeStationController ..> StationMapper
+UpgradeStationController ..> BuildingMapper
+UpgradeStationController ..> Simulator
+UpgradeStationController ..> Station
+UpgradeStationController ..> Building
+UpgradeStationController ..> BuildingTypeEnum
+
+SimulatorController --> Simulator : simulator
+
+StationMapper ..> Simulator
+StationMapper ..> StationDto
+StationMapper ..> Station
+
+BuildingMapper ..> Building
+BuildingMapper ..> BuildingDto
+
+Simulator --> Station : stations
+Simulator ..> Scenario
+
+Station --> Building : buildings
+
+Building --> BuildingTypeEnum : type
+
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Player" as Player
+participant ":System" as System
+
+activate Player
+
+    Player -> System : requests to upgrade a station with a building
+    activate System
+
+    loop upgrade unavailable
+
+    System --> Player : requests the type of building
+    deactivate System
+
+    Player -> System : chooses the type of building to upgrade the station
+    activate System
+
+    System --> System: checks the availability of the upgrade
+    System --> Player : shows an error message and asks for a new building
+    deactivate System
+
+    Player -> System : selects a new type of building
+    activate System
+
+    end
+
+    System --> System: check if upgrade replaces an existing building
+
+    System --> Player: informs that the building replaces an existing one and request confirmation to replace with the new building
+    deactivate System
+
+    alt
+    Player -> System : cancels the replacement
+    activate System
+
+    System --> Player: asks for a new building
+    deactivate System
+
+    Player -> System : selects a new building
+    activate System
+
+    end
+
+    System --> Player : shows all data and requests confirmation
+    deactivate System
+
+    Player -> System : confirms data
+    activate System
+
+    System --> Player: displays success message
+    deactivate System
+
+@enduml

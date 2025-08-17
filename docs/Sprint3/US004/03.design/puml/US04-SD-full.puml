@@ -1,0 +1,277 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+hide footbox
+
+actor "Editor" as  Editor
+participant ":CreateScenarioUI" as UI
+participant ":CreateScenarioController" as CTRL
+participant "Repositories" as REPO
+participant "repositories\n:Repositories" as REPO_SINGLETON
+participant "mapRepository\n:MapRepository" as MAP_REPO
+participant "map: Map" as MAP
+participant "fuelType\n:FuelTypeEnum" as FUEL
+participant "locomotives\n:LocomotiveType" as LOCO
+participant ":IndustryTypeEnum" as IND_ENUM
+participant "scenario\n:Scenario" as SCN
+participant "industries\n:Industry" as IND
+
+activate Editor
+
+    Editor -> UI : requests to create a new scenario
+    activate UI
+
+        UI -> CTRL**: create()
+        UI -> CTRL : getMapList()
+        activate CTRL
+            CTRL -> REPO : getInstance()
+            activate REPO
+                opt instance == null
+                    REPO --> REPO_SINGLETON** : create()
+                end
+                REPO --> CTRL: repositories
+
+            deactivate REPO
+
+            CTRL -> REPO_SINGLETON : getMapRepository()
+            activate REPO_SINGLETON
+                    REPO_SINGLETON --> CTRL: mapRepository
+            deactivate REPO_SINGLETON
+                    CTRL -> MAP_REPO : getMapList()
+            activate MAP_REPO
+                        MAP_REPO --> CTRL : mapList
+            deactivate MAP_REPO
+                CTRL --> UI : mapList
+        deactivate CTRL
+
+        UI --> Editor : displays list of available maps
+    deactivate UI
+
+    Editor -> UI : selects a map
+    activate UI
+
+        UI -> CTRL : getMap(mapName)
+        activate CTRL
+            CTRL -> MAP : getMapByName(mapName)
+            activate MAP
+                MAP --> CTRL : selectedMap
+            deactivate MAP
+            CTRL --> UI : selectedMap
+        deactivate CTRL
+
+        UI --> Editor : displays success of the operation and asks for the name of the scenario
+    deactivate UI
+
+    Editor -> UI : defines the name of the scenario
+
+    activate UI
+        UI --> UI : input(scenarioName)
+        UI --> Editor : asks for the description of the scenario
+    deactivate UI
+    Editor -> UI : defines scenario description
+    activate UI
+        UI --> UI :  input(scenarioDescription)
+        UI --> Editor : asks for the year when the scenario starts
+
+    deactivate UI
+
+    Editor -> UI : defines the year when the scenario starts
+    activate UI
+        UI --> UI : input(startYear)
+        UI --> Editor : display menu asking for next step
+    deactivate UI
+
+    Editor -> UI : asks to define ports behaviour
+    activate  UI
+        UI -> CTRL : getPortsList()
+        activate CTRL
+            CTRL -> REPO : getInstance()
+
+            activate REPO
+                REPO --> CTRL: repositories
+            deactivate REPO
+
+            CTRL -> REPO_SINGLETON : getMapRepository()
+            activate REPO_SINGLETON
+                REPO_SINGLETON --> CTRL: mapRepository
+            deactivate REPO_SINGLETON
+            CTRL -> MAP_REPO : getMapByName()
+            activate MAP_REPO
+                MAP_REPO --> CTRL : map
+            deactivate MAP_REPO
+            CTRL -> MAP : getIndustryList()
+            activate MAP
+                MAP --> CTRL : industryList
+            deactivate MAP
+
+            CTRL --> CTRL : filterPortsFromIndustryList()
+            CTRL --> UI : portsList
+        deactivate CTRL
+
+
+        UI --> Editor : displays list of ports and requests cargo behaviour definition
+     deactivate UI
+
+    loop for each cargo
+     Editor -> UI : defines cargo behaviour
+     activate UI
+        UI --> UI : input(cargoBehaviour)
+    end
+        UI -> CTRL : displayFuelType()
+        activate CTRL
+            CTRL -> FUEL : displayFuelType()
+            activate FUEL
+                FUEL --> CTRL : fuelType
+            deactivate FUEL
+            CTRL --> UI : fuelType
+        deactivate CTRL
+        UI --> Editor : displays menu to select fuel type
+    deactivate UI
+
+    Editor -> UI : defines locomotion type
+    activate UI
+        UI -> CTRL : displayAvailableLocomotives()
+        activate CTRL
+                CTRL -> LOCO : displayAvailableLocomotives()
+            activate LOCO
+                LOCO --> CTRL : allowedLocomotives
+            deactivate
+            CTRL --> UI : allowedLocomotives
+        deactivate CTRL
+        UI --> UI : filterLocomotiveList()
+        UI --> Editor : displays locomotives with the chosen fuel type
+    deactivate UI
+
+
+
+    alt Define Industry Generation Rates
+        Editor -> UI : requests to define industry generation rates
+        activate UI
+
+        UI -> CTRL : getAllIndustries()
+        activate CTRL
+             CTRL -> REPO : getInstance()
+
+            activate REPO
+                REPO --> CTRL: repositories
+            deactivate REPO
+
+            CTRL -> REPO_SINGLETON : getMapRepository()
+            activate REPO_SINGLETON
+                REPO_SINGLETON --> CTRL: mapRepository
+            deactivate REPO_SINGLETON
+                CTRL -> MAP_REPO : getMapByName()
+            activate MAP_REPO
+                MAP_REPO --> CTRL : map
+            deactivate MAP_REPO
+                CTRL -> MAP : getIndustryList()
+            activate MAP
+                MAP --> CTRL : allIndustriesList
+            deactivate MAP
+
+            CTRL --> UI : allIndustriesList
+deactivate CTRL
+
+        UI --> Editor : displays all industries for input
+        deactivate UI
+
+        loop For each industry
+            Editor -> UI : provides generation rate (e.g., COAL_MINE, 4)
+            activate UI
+            UI -> CTRL : setProduction(industry, rate)
+                activate CTRL
+                    CTRL -> IND : setProduction(industry, rate)
+                    activate IND
+                    IND --> CTRL : setProduction
+                    deactivate IND
+                CTRL --> UI : setProduction
+
+
+        UI --> Editor : confirmation message
+        end
+        UI --> Editor : displays message to create scenario
+               deactivate UI
+                    Editor -> UI : confirms scenario creation
+                    activate UI
+                        UI -> CTRL : createScenario(name, startYear, description, selectedMapName, fuelTypes, industries, availableLocomotives)
+                        activate CTRL
+
+                            CTRL -> MAP : createScenario(name, startYear, description, selectedMapName, fuelTypes, industries, availableLocomotives)
+                            activate MAP
+                                MAP --> SCN** : createScenario(name, startYear, description, selectedMapName, fuelTypes, industries, availableLocomotives)
+
+                                MAP -> MAP : addScenario(scenario)
+                                activate MAP
+                                    MAP -> MAP : validateScenario(scenario)
+                                    activate MAP
+                                        MAP --> MAP : true
+                                    deactivate MAP
+
+                                    MAP --> MAP : true
+                                deactivate MAP
+
+                                MAP --> CTRL : true
+                            deactivate MAP
+
+                        CTRL --> UI : true
+                        deactivate CTRL
+                    UI --> Editor : scenario successfully created
+                    deactivate UI
+
+    else Redefine Industry Rates with Percentage Adjustment
+        Editor -> UI : requests to increase industry productivity
+        activate UI
+            UI -> CTRL : increaseIndustryProductivity()
+                    activate CTRL
+                        CTRL -> REPO : getInstance()
+
+                        activate REPO
+                            REPO --> CTRL: repositories
+                        deactivate REPO
+
+                        CTRL -> REPO_SINGLETON : getMapRepository()
+                        activate REPO_SINGLETON
+                            REPO_SINGLETON --> CTRL: mapRepository
+                        deactivate REPO_SINGLETON
+                        CTRL -> MAP_REPO : getMapByName()
+                        activate MAP_REPO
+                            MAP_REPO --> CTRL : map
+                        deactivate MAP_REPO
+                        CTRL -> MAP : getScenario()
+                        activate MAP
+                            MAP --> CTRL : scenario
+                        deactivate MAP
+                        CTRL -> SCN : getIndustryList()
+                        activate SCN
+                        SCN --> CTRL : industries
+                        deactivate SCN
+                        CTRL --> UI : industries
+
+            UI --> Editor : displays industries available in the scenario
+        deactivate UI
+
+        loop For each industry to adjust
+            Editor -> UI : provides adjustment percentage (e.g., +50%)
+            activate UI
+                UI -> CTRL : increaseIndustryProductivity(industry, percentage)
+                activate CTRL
+                    CTRL -> SCN : increaseIndustryProductivity(industry, percentage)
+                activate SCN
+                    SCN -> IND : increaseIndustryProductivity(industry, percentage)
+                    activate IND
+                    IND --> SCN : setProduction
+                    deactivate IND
+                    SCN --> CTRL : production
+                deactivate SCN
+                CTRL --> UI : production
+                UI --> Editor : displays success of operation
+        end
+    end
+
+deactivate Editor
+
+@enduml

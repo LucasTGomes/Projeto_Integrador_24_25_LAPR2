@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+hide footbox
+
+autonumber
+
+participant ":CreateScenarioController" as CTRL
+participant "scenario\n:Scenario" as SCN
+participant "industries\n:Industry" as IND
+
+-> CTRL : increaseIndustryProductivity(industry, percentage)
+                activate CTRL
+                    CTRL -> SCN : increaseIndustryProductivity(industry, percentage)
+                activate SCN
+                    SCN -> IND : increaseIndustryProductivity(industry, percentage)
+                    activate IND
+                    IND --> SCN : setProduction
+                    deactivate IND
+                    SCN --> CTRL : production
+                deactivate SCN
+<-- CTRL : production
+@enduml

@@ -1,0 +1,105 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+class AssignTrainRouteUI {
+    +keepSelectedTrain(train)
+    +keepStation(station)
+}
+
+class AssignTrainRouteController {
+    +AssignTrainRouteController()
+    +getSelectedTrain()
+    +getStationList()
+    +getAllCargoModes()
+    +assignTrainToRoute(train, stations)
+}
+
+
+
+class AssignTrainRouteMapper {
+    +toDTO(stationList : List<Station>) : List<StationDTO>
+}
+
+class ListTrainsController {
+    +getSelectedTrain()
+}
+
+class SimulatorController {
+    +getCurrentSimulator()
+    +getSelectedTrain()
+}
+
+class Simulator {
++getStations(): List<Station>
+    +getStationByName(stationName)
+    +routeExists(stations): boolean
+    +getRoute(stations): Route
+    +getBestPath(station, nextStation): Path
+    +addRoute(route): boolean
+    +createRoute(stations): Route
+}
+
+class Route {
+    -stations: List<Station>
+    +Route(stations, path)
+}
+
+
+class Train {
+    +assignRoute(route)
+}
+
+class StationMapper {
+    +toDTO(stations: List<Station>) : List<StationDTO>
+    +toDTO(station: Station) : StationDTO
+    +toModel(dto: StationDTO, simulator: Simulator) : Station
+}
+
+class StationDto {
+    +getName() : String
+}
+
+enum CargoModeEnum {
+    +CargoModeEnum()
+    +getAllCargoModes(): List<CargoModeEnum>
+}
+
+class RouteDTO {
+    +create(stationDTOList, path)
+}
+
+class RouteMapper {
+    +toDomain(routeDTO : RouteDTO) : Route
+}
+
+class Station
+
+
+AssignTrainRouteUI -> "1" AssignTrainRouteController : controller
+SimulatorController --> "1" Simulator : simulator
+AssignTrainRouteController .> ListTrainsController
+AssignTrainRouteController ..> SimulatorController
+AssignTrainRouteController ..> Simulator
+AssignTrainRouteController ..> Train
+AssignTrainRouteController ..> AssignTrainRouteMapper
+StationMapper ..> StationDto
+RouteMapper ..> RouteDTO
+Simulator ..> RouteMapper
+Simulator --> "*" Station : getStations()
+StationMapper ..> Simulator
+Simulator ..> Route
+AssignTrainRouteController ..> CargoModeEnum
+ListTrainsController --> "1" Train : train
+SimulatorController --> "1" Train : selectedTrain
+Train --> "1" Route : route
+AssignTrainRouteController ..> RouteDTO
+AssignTrainRouteController ..> RouteMapper
+AssignTrainRouteController ..> AssignTrainRouteMapper
+StationMapper ..> StationDto
+
+
+
+@enduml

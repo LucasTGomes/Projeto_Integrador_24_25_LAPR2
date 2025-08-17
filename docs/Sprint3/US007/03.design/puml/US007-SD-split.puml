@@ -1,0 +1,51 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "Player" as PLR
+participant ":StationDetailsUI" as UI
+participant ":StationDetailsController" as CTRL
+
+participant "stationDTO\n:StationDTO" as STATION
+
+activate PLR
+
+        PLR -> UI : asks for all stations list
+        activate UI
+            UI --> CTRL** : create()
+
+            UI -> CTRL : getStationList()
+            activate CTRL
+
+               ref over CTRL
+                        Get Stations List
+
+                end ref
+                CTRL -> UI : stationListDTO
+                deactivate CTRL
+
+            UI --> PLR : shows a list of all stations and asks to select one
+        deactivate UI
+
+
+    PLR -> UI : selects a station
+     activate UI
+            loop 1x for each selected station detail
+                UI -> STATION : getStationDetail()
+
+                            activate STATION
+                            STATION --> UI   : stationDetailDTO
+                            deactivate STATION
+
+                            deactivate CTRL
+                end loop
+                UI --> PLR: displays operation success and all station details
+        deactivate UI
+
+deactivate PLR
+
+@enduml

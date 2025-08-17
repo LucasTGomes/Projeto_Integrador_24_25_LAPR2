@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+hide footbox
+
+autonumber
+
+
+participant ":CreateScenarioController" as CTRL
+participant "Repositories" as REPO
+participant "repositories\n:Repositories" as REPO_SINGLETON
+participant "mapRepository\n:MapRepository" as MAP_REPO
+participant "map: Map" as MAP
+
+-> CTRL : getAllIndustries()
+        activate CTRL
+             CTRL -> REPO : getInstance()
+
+            activate REPO
+                REPO --> CTRL: repositories
+            deactivate REPO
+
+            CTRL -> REPO_SINGLETON : getMapRepository()
+            activate REPO_SINGLETON
+                REPO_SINGLETON --> CTRL: mapRepository
+            deactivate REPO_SINGLETON
+                CTRL -> MAP : getMapByName()
+            activate MAP
+                MAP --> CTRL : map
+            deactivate MAP
+                CTRL -> MAP : getIndustryList()
+            activate MAP
+                MAP --> CTRL : allIndustriesList
+            deactivate MAP
+
+            <-- CTRL  : allIndustriesList
+@enduml

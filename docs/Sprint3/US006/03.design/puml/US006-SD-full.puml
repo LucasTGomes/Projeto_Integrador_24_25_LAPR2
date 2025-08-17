@@ -1,0 +1,162 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Player" as PLR
+participant ":UpgradeStationUI" as UI
+participant ":UpgradeStationController" as CTRL
+participant ":SimulatorController" as SIM_CTRL
+participant "simulator\n:Simulator" as SIM
+participant "station\n:Station" as STATION
+participant ":StationMapper" as STT_MPP
+participant "stationsDto\n:List<StationDto>" as STT_LIST_DTO
+participant "stationDto\n:StationDto" as STT_DTO
+participant ":BuildingMapper" as BLD_MPP
+participant "availableBuildingsDto\n:List<BuildingDto>" as BLD_LIST_DTO
+participant "buildingDto\n:BuildingDto" as BLD_DTO
+participant "scenario\n:Scenario" as SCEN
+participant "BuildingTypeEnum" as BLD_ENUM
+
+activate PLR
+
+PLR -> UI : asks to upgrade a station
+activate UI
+
+    UI --> CTRL** : create()
+
+    UI -> CTRL : getStations()
+    activate CTRL
+
+        CTRL -> SIM_CTRL : getCurrentSimulator()
+        activate SIM_CTRL
+            SIM_CTRL --> CTRL : simulator
+        deactivate SIM_CTRL
+
+        CTRL -> SIM : getStations()
+        activate SIM
+            SIM --> CTRL : stations
+        deactivate SIM
+
+        CTRL -> STT_MPP : toDTO(stations)
+        activate STT_MPP
+            STT_MPP --> STT_LIST_DTO** : create()
+            loop for station in stations
+                STT_MPP -> STT_MPP : toDTO(station)
+                activate STT_MPP
+                    STT_MPP --> STT_DTO** : create(station)
+                    STT_MPP --> STT_MPP : stationDto
+                deactivate STT_MPP
+                STT_MPP -> STT_LIST_DTO : add(stationDto)
+                activate STT_LIST_DTO
+                    STT_LIST_DTO --> STT_MPP : true
+                deactivate STT_LIST_DTO
+            end loop
+            STT_MPP --> CTRL : stationsDto
+        deactivate STT_MPP
+
+        CTRL --> UI : stationsDto
+    deactivate CTRL
+
+    UI --> PLR : shows list of stations
+deactivate UI
+
+PLR -> UI : selects a station
+activate UI
+    UI --> UI : keepSelectedStation(selectedStationDTO)
+
+    UI -> CTRL : getAvailableBuildingsToAdd()
+    activate CTRL
+
+        CTRL -> SIM : getCurrentYear()
+        activate SIM
+            SIM -> SCEN : getCurrentYear()
+            activate SCEN
+                SCEN --> SIM : currentYear
+            deactivate SCEN
+            SIM --> CTRL : currentYear
+        deactivate SIM
+
+        CTRL -> STATION : getExistingBuildings()
+        activate STATION
+            STATION --> CTRL : currentBuildings
+        deactivate STATION
+
+        CTRL -> BLD_ENUM : getAllBuildingTypes()
+        activate BLD_ENUM
+            BLD_ENUM --> CTRL : allBuildingTypes (List<BuildingTypeEnum>)
+        deactivate BLD_ENUM
+
+        CTRL -> CTRL : createAllBuildings(allBuildingTypes)
+        loop for type in allBuildingTypes
+            CTRL -> Building : create(type)
+            activate Building
+                Building --> CTRL : building
+            deactivate Building
+            CTRL -> allBuildings : add(building)
+        end loop
+
+        CTRL -> CTRL : filterAvailableBuildings(allBuildings, currentBuildings, currentYear)
+        CTRL --> CTRL : availableBuildings (List<Building>)
+
+        CTRL -> BLD_MPP : toDTO(availableBuildings)
+        activate BLD_MPP
+            BLD_MPP --> BLD_LIST_DTO** : create()
+            loop for building in availableBuildings
+                BLD_MPP -> BLD_MPP : toDTO(building)
+                activate BLD_MPP
+                    BLD_MPP --> BLD_DTO** : create(building.name, building.type.toString(), building.availableFromYear, building.type.cost)
+                    BLD_MPP --> BLD_MPP : buildingDto
+                deactivate BLD_MPP
+                BLD_MPP -> BLD_LIST_DTO : add(buildingDto)
+                activate BLD_LIST_DTO
+                    BLD_LIST_DTO --> BLD_MPP : true
+                deactivate BLD_LIST_DTO
+            end loop
+            BLD_MPP --> CTRL : availableBuildingsDto
+        deactivate BLD_MPP
+
+        CTRL --> UI : availableBuildingsDto
+    deactivate CTRL
+
+    UI --> PLR : shows available buildings for upgrade
+deactivate UI
+
+PLR -> UI : chooses buildingType
+activate UI
+    UI --> UI : keepSelectedBuilding(buildingDto)
+
+    UI --> PLR : asks for confirmation
+deactivate UI
+
+PLR -> UI : confirms upgrade
+activate UI
+
+    UI -> CTRL : addBuildingToSelectedStation(selectedBuildingType)
+    activate CTRL
+
+        CTRL -> Building : create(selectedBuildingType)
+        activate Building
+            Building --> CTRL : building
+        deactivate Building
+
+        CTRL -> STATION : addBuilding(building)
+        activate STATION
+            STATION --> CTRL : true
+        deactivate STATION
+
+        CTRL -> SIM : deductBalance(building.type.cost)
+        activate SIM
+            SIM --> CTRL : true
+        deactivate SIM
+
+        CTRL --> UI : true
+    deactivate CTRL
+
+    UI --> PLR : shows all data and displays success message
+deactivate UI
+
+deactivate PLR
+
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+'title Domain Model
+class Player {
+    username
+    email
+    password
+}
+
+class Station {
+    name
+    type
+    price
+    positionX
+    positionY
+}
+
+class Building {
+    type
+    price
+}
+
+Player "1" -- "1..*" Station : > selects
+Station --|> Building
+Station "*" -- "*" Building : > has
+
+@enduml
